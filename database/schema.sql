@@ -1,13 +1,4 @@
--- Interview Game Database Schema
--- PostgreSQL 13+ kompatibilis
 
--- Adatbázis létrehozása (opcionális, ha még nincs)
--- CREATE DATABASE interview_game;
-
--- Kapcsolódás az adatbázishoz
--- \c interview_game;
-
--- UUID extension engedélyezése
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- Kategóriák tábla
