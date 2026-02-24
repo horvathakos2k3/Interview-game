@@ -1,0 +1,46 @@
+import { pool } from "../config/db.js";
+
+export const insertQuizSession = async ({
+  categoryName,
+  playerName,
+  score,
+  totalQuestions,
+  timeSpent,
+  sessionData,
+}) => {
+  const result = await pool.query(
+    `
+    INSERT INTO quiz_sessions (category_id, player_name, score, total_questions, time_spent, session_data)
+    VALUES (
+      (SELECT id FROM categories WHERE name = $1),
+      $2, $3, $4, $5, $6
+    )
+    RETURNING id, completed_at
+  `,
+    [categoryName, playerName, score, totalQuestions, timeSpent, JSON.stringify(sessionData)]
+  );
+
+  return result.rows[0];
+};
+
+export const getLeaderboardByCategoryName = async ({ categoryName, limit }) => {
+  const result = await pool.query(
+    `
+    SELECT 
+      player_name,
+      score,
+      total_questions,
+      ROUND((score::float / total_questions) * 100, 1) as percentage,
+      time_spent,
+      completed_at
+    FROM quiz_sessions qs
+    JOIN categories c ON qs.category_id = c.id
+    WHERE c.name = $1
+    ORDER BY percentage DESC, time_spent ASC
+    LIMIT $2
+  `,
+    [categoryName, limit]
+  );
+
+  return result.rows;
+};
