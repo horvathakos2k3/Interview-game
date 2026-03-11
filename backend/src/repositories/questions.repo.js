@@ -21,7 +21,7 @@ export const getQuestionsByCategoryName = async ({ categoryName, limit, random }
     questionsResult.rows.map(async (q) => {
       const answersResult = await pool.query(
         `
-        SELECT id, option_text, is_correct, option_order
+        SELECT id, option_text, option_order
         FROM answer_options
         WHERE question_id = $1
         ORDER BY option_order
