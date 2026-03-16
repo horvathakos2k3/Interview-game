@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import HomePage from "../pages/HomePage.jsx";
 import QuizPage from "../pages/QuizPage.jsx";
-import { fetchCategories, fetchQuestions } from "../services/quizApi.js";
+import { fetchCategories, fetchQuestions, submitQuiz } from "../services/quizApi.js";
 
 export default function App() {
   const [currentView, setCurrentView] = useState("home");
@@ -13,6 +13,9 @@ export default function App() {
 
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [score, setScore] = useState(0);
+
+  const [finalScore, setFinalScore] = useState(0);
+  const [finalPercentage, setFinalPercentage] = useState(0);
 
   const [timeLeft, setTimeLeft] = useState(300);
   const [isQuizActive, setIsQuizActive] = useState(false);
@@ -79,6 +82,8 @@ export default function App() {
       setCurrentQuestionIndex(0);
       setSelectedAnswers({});
       setScore(0);
+      setFinalScore(0);
+      setFinalPercentage(0);
       setTimeLeft(300);
       setIsQuizActive(true);
       setCurrentView("quiz");
@@ -99,28 +104,30 @@ export default function App() {
     }));
   };
 
-const nextQuestion = async () => {
-  if (currentQuestionIndex < questions.length - 1) {
-    setCurrentQuestionIndex((prev) => prev + 1);
-  } else {
-    setIsQuizActive(false);
+  const nextQuestion = async () => {
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex((prev) => prev + 1);
+    } else {
+      setIsQuizActive(false);
 
-    try {
-      await submitQuiz({
-        categoryName: selectedCategory?.name,
-        playerName: "Anonymous",
-        score: Object.keys(selectedAnswers).length,
-        totalQuestions: questions.length,
-        timeSpent: 300 - timeLeft,
-        sessionData: selectedAnswers,
-      });
-    } catch (e) {
-      console.error("Quiz mentése sikertelen:", e);
+      try {
+        const result = await submitQuiz({
+          categoryName: selectedCategory?.name,
+          playerName: "Anonymous",
+          totalQuestions: questions.length,
+          timeSpent: 300 - timeLeft,
+          sessionData: selectedAnswers,
+        });
+
+        setFinalScore(result?.data?.score || 0);
+        setFinalPercentage(result?.data?.percentage || 0);
+      } catch (e) {
+        console.error("Quiz mentése sikertelen:", e);
+      }
+
+      setCurrentView("results");
     }
-
-    setCurrentView("results");
-  }
-};
+  };
 
   const goHome = () => {
     setCurrentView("home");
@@ -135,6 +142,8 @@ const nextQuestion = async () => {
     setCurrentQuestionIndex(0);
     setSelectedAnswers({});
     setScore(0);
+    setFinalScore(0);
+    setFinalPercentage(0);
     setTimeLeft(300);
     setIsQuizActive(false);
     setError(null);
@@ -182,8 +191,12 @@ const nextQuestion = async () => {
               Kategória: <strong>{selectedCategory?.display_name}</strong>
             </p>
 
+            <p className="text-lg text-gray-700 mb-4">
+              Elért pontszám: <strong>{finalScore}</strong> / {questions.length}
+            </p>
+
             <p className="text-lg text-gray-700 mb-8">
-              Megválaszolt kérdések: <strong>{Object.keys(selectedAnswers).length}</strong> / {questions.length}
+              Eredmény: <strong>{finalPercentage}%</strong>
             </p>
 
             <div className="space-y-4">
