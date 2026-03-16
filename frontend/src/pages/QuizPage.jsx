@@ -1,10 +1,7 @@
 import React from "react";
+import QuizHeader from "../components/QuizHeader.jsx";
+import ProgressBar from "../components/ProgressBar.jsx";
 
-function formatTime(seconds) {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${mins}:${String(secs).padStart(2, "0")}`;
-}
 
 export default function QuizPage({
   loading,
@@ -66,35 +63,20 @@ export default function QuizPage({
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800">
       <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <button
-            onClick={onGoHome}
-            className="px-6 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors"
-          >
-            🏠 Főoldal
-          </button>
-
-          <div className="text-white text-center">
-            <h2 className="text-2xl font-bold">{selectedCategory?.display_name}</h2>
-            <p className="text-gray-300">
-              Kérdés {currentQuestionIndex + 1} / {questions.length}
-            </p>
-          </div>
-
-          <div className="text-white text-right">
-            <div className="text-xl font-bold">⏰ {formatTime(timeLeft)}</div>
-            <div className="text-sm text-gray-300">Pontszám: {score}</div>
-          </div>
-        </div>
+      <QuizHeader
+        selectedCategory={selectedCategory}
+        currentQuestionIndex={currentQuestionIndex}
+        totalQuestions={questions.length}
+        timeLeft={timeLeft}
+        score={score}
+        onGoHome={onGoHome}
+      />
 
         {/* Progress */}
-        <div className="w-full bg-gray-700 rounded-full h-2 mb-8">
-          <div
-            className="bg-gradient-to-r from-green-400 to-blue-500 h-2 rounded-full transition-all duration-300"
-            style={{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }}
-          />
-        </div>
+        <ProgressBar
+          currentQuestionIndex={currentQuestionIndex}
+          totalQuestions={questions.length}
+        />
 
         {/* Question */}
         <div className="bg-white rounded-xl p-8 mb-8 shadow-2xl">
