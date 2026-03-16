@@ -1,11 +1,20 @@
 import * as categoriesRepo from "../repositories/categories.repo.js";
 import * as questionsRepo from "../repositories/questions.repo.js";
 import * as quizSessionsRepo from "../repositories/quizSessions.repo.js";
+import { successResponse, errorResponse } from "../utils/response.js";
 
 export const getCategories = async (req, res, next) => {
   try {
     const rows = await categoriesRepo.getActiveCategoriesWithCounts();
-    res.json({ success: true, data: rows, count: rows.length });
+
+    return successResponse(
+      res,
+      {
+        items: rows,
+        count: rows.length,
+      },
+      "Categories fetched successfully"
+    );
   } catch (err) {
     next(err);
   }
@@ -24,12 +33,18 @@ export const getQuestionsByCategory = async (req, res, next) => {
     });
 
     if (rows.length === 0) {
-      return res
-        .status(404)
-        .json({ success: false, message: `No questions found for category: ${categoryName}` });
+      return errorResponse(res, `No questions found for category: ${categoryName}`, 404);
     }
 
-    res.json({ success: true, data: rows, count: rows.length, category: categoryName });
+    return successResponse(
+      res,
+      {
+        items: rows,
+        count: rows.length,
+        category: categoryName,
+      },
+      "Questions fetched successfully"
+    );
   } catch (err) {
     next(err);
   }
@@ -40,9 +55,20 @@ export const getLeaderboardByCategory = async (req, res, next) => {
     const { categoryName } = req.params;
     const limit = Number(req.query.limit || 10);
 
-    const rows = await quizSessionsRepo.getLeaderboardByCategoryName({ categoryName, limit });
+    const rows = await quizSessionsRepo.getLeaderboardByCategoryName({
+      categoryName,
+      limit,
+    });
 
-    res.json({ success: true, data: rows, count: rows.length, category: categoryName });
+    return successResponse(
+      res,
+      {
+        items: rows,
+        count: rows.length,
+        category: categoryName,
+      },
+      "Leaderboard fetched successfully"
+    );
   } catch (err) {
     next(err);
   }
