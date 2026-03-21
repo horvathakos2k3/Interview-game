@@ -1,8 +1,8 @@
 import React from "react";
 import QuizHeader from "../components/QuizHeader.jsx";
 import ProgressBar from "../components/ProgressBar.jsx";
-
-
+import QuestionCard from "../components/QuestionCard.jsx";
+import QuestionExplanation from "../components/QuestionExplanation.jsx";
 export default function QuizPage({
   loading,
   error,
@@ -79,60 +79,23 @@ export default function QuizPage({
         />
 
         {/* Question */}
-        <div className="bg-white rounded-xl p-8 mb-8 shadow-2xl">
-          <h3 className="text-2xl font-semibold text-gray-800 mb-6">
-            {currentQuestion.question_text}
-          </h3>
 
-          <div className="space-y-4">
-            {currentQuestion.answers.map((answer) => {
-              const isSelected = selectedAnswers[currentQuestion.id]?.answerId === answer.id;
+      <QuestionCard
+      currentQuestion={currentQuestion}
+      selectedAnswers={selectedAnswers}
+      isQuizActive={isQuizActive}
+      onSelectAnswer={onSelectAnswer}
+     />
 
-              let buttonClass =
-                "w-full p-4 text-left rounded-lg border-2 transition-all duration-300 ";
 
-              if (hasAnswered) {
-                buttonClass += isSelected
-                  ? "bg-blue-100 border-blue-500 text-blue-800"
-                  : "bg-gray-100 border-gray-300 text-gray-600";
-              } else {
-                buttonClass += isSelected
-                  ? "bg-blue-100 border-blue-500 text-blue-800"
-                  : "bg-gray-50 border-gray-300 text-gray-800 hover:bg-gray-100 hover:border-gray-400";
-              }
-
-              return (
-                <button
-                  key={answer.id}
-                  onClick={() => onSelectAnswer(currentQuestion.id, answer.id)}
-                  disabled={hasAnswered || !isQuizActive}
-                  className={buttonClass}
-                >
-                  <span className="font-medium">
-                    {String.fromCharCode(65 + (answer.option_order - 1))})
-                  </span>{" "}
-                  {answer.option_text}
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {/* Explanation + Next */}
         {hasAnswered && (
-          <div className="bg-blue-50 rounded-xl p-6 shadow-lg">
-            <h4 className="font-semibold text-blue-800 mb-3">📖 Magyarázat:</h4>
-            <p className="text-blue-700 mb-4">{currentQuestion.explanation}</p>
-
-            <button
-              onClick={onNextQuestion}
-              className="w-full px-6 py-3 bg-gradient-to-r from-green-500 to-blue-600 text-white rounded-lg font-semibold hover:from-green-600 hover:to-blue-700 transition-all duration-300"
-            >
-              {currentQuestionIndex < questions.length - 1
-                ? "Következő kérdés →"
-                : "Eredmények megtekintése 🏁"}
-            </button>
-          </div>
+          <QuestionExplanation
+            explanation={currentQuestion.explanation}
+            isLastQuestion={currentQuestionIndex === questions.length - 1}
+            onNextQuestion={onNextQuestion}
+          />
         )}
       </div>
     </div>

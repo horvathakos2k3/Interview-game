@@ -14,7 +14,8 @@ export const getQuestionsByCategoryName = async ({ categoryName, limit, random }
         json_build_object(
           'id', ao.id,
           'option_text', ao.option_text,
-          'option_order', ao.option_order
+          'option_order', ao.option_order,
+          'is_correct', ao.is_correct
         )
         ORDER BY ao.option_order
       ) AS answers
