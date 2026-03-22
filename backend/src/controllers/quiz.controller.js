@@ -12,6 +12,7 @@ export const submitQuiz = async (req, res, next) => {
     }
 
     const { categoryName, playerName, totalQuestions, timeSpent, sessionData } = req.body;
+    const userId = req.user?.id || null;
 
     const score = await countCorrectAnswers(sessionData);
 
@@ -22,6 +23,7 @@ export const submitQuiz = async (req, res, next) => {
       totalQuestions,
       timeSpent,
       sessionData,
+      userId,
     });
 
     return successResponse(
