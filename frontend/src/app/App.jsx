@@ -3,7 +3,7 @@ import HomePage from "../pages/HomePage.jsx";
 import QuizPage from "../pages/QuizPage.jsx";
 import ResultsPage from "../pages/ResultsPage.jsx";
 import { fetchCategories, fetchQuestions, submitQuiz } from "../services/quizApi.js";
-
+import ProfilePage from "../pages/ProfilePage.jsx";
 export default function App() {
   const [currentView, setCurrentView] = useState("home");
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -49,7 +49,6 @@ export default function App() {
 
   useEffect(() => {
     if (!isQuizActive || currentView !== "quiz") return;
-
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -158,6 +157,7 @@ export default function App() {
         categories={categories}
         onRetry={loadCategories}
         onStartQuiz={startQuiz}
+        onOpenProfile={() => setCurrentView("profile")}
       />
     );
   }
@@ -193,6 +193,11 @@ export default function App() {
     />
   );
 }
+
+if (currentView === "profile") {
+  return <ProfilePage onBack={() => setCurrentView("home")} />;
+}
+
 
   return null;
 }
