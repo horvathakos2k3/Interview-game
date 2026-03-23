@@ -1,18 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { fetchMyStats, fetchMyHistory } from "../services/userApi";
 
-export default function ProfilePage({ onBack }) {
+export default function ProfilePage({ onBack, onLogout, currentUser }) {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [history, setHistory] = useState([]);
   const [openCategory, setOpenCategory] = useState(null);
 
-  const displayName = "John Doe";
-
   useEffect(() => {
-    Promise.all([
-      fetch("http://localhost:5000/api/users/me/stats").then((res) => res.json()),
-      fetch("http://localhost:5000/api/users/me/history").then((res) => res.json()),
-    ])
+    Promise.all([fetchMyStats(), fetchMyHistory()])
       .then(([statsData, historyData]) => {
         setStats(statsData.data);
         setHistory(historyData?.data || []);
@@ -64,15 +60,20 @@ export default function ProfilePage({ onBack }) {
           </button>
 
           <div className="text-center flex-1">
-            <h1 className="text-4xl md:text-5xl font-bold">{displayName}</h1>
+            <h1 className="text-4xl md:text-5xl font-bold">
+              {currentUser?.fullName || "Felhasználó"}
+            </h1>
             <p className="text-white/75 mt-2">
-              Teljesítményed és kvíz előzményeid egy helyen
+              {currentUser?.email || "Nincs email megadva"}
             </p>
           </div>
 
-          <div className="self-start md:self-auto bg-white/10 px-4 py-2 rounded-xl text-sm text-white/90 shadow">
-            Profil
-          </div>
+          <button
+            onClick={onLogout}
+            className="self-start md:self-auto px-4 py-2 bg-red-500/80 hover:bg-red-600 text-white rounded-xl text-sm shadow transition"
+          >
+            Kijelentkezés
+          </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
@@ -117,9 +118,7 @@ export default function ProfilePage({ onBack }) {
                   <div
                     key={group.category}
                     className="bg-white text-slate-900 rounded-2xl shadow-lg overflow-hidden cursor-pointer transition duration-300 hover:shadow-2xl hover:-translate-y-0.5"
-                    onClick={() =>
-                      setOpenCategory(isOpen ? null : group.category)
-                    }
+                    onClick={() => setOpenCategory(isOpen ? null : group.category)}
                   >
                     <div className="p-5 md:p-6">
                       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
