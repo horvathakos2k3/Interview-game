@@ -2,11 +2,18 @@ import React, { useEffect, useState, useCallback } from "react";
 import HomePage from "../pages/HomePage.jsx";
 import QuizPage from "../pages/QuizPage.jsx";
 import ResultsPage from "../pages/ResultsPage.jsx";
-import { fetchCategories, fetchQuestions, submitQuiz } from "../services/quizApi.js";
 import ProfilePage from "../pages/ProfilePage.jsx";
+import AuthModal from "../components/AuthModal.jsx";
+import { fetchCategories, fetchQuestions, submitQuiz } from "../services/quizApi.js";
+import { registerUser, loginUser } from "../services/authApi.js";
+
 export default function App() {
   const [currentView, setCurrentView] = useState("home");
   const [selectedCategory, setSelectedCategory] = useState(null);
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState("login");
+  const [currentUser, setCurrentUser] = useState(null);
 
   const [categories, setCategories] = useState([]);
   const [questions, setQuestions] = useState([]);
@@ -23,6 +30,37 @@ export default function App() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const resetQuizState = () => {
+    setQuestions([]);
+    setCurrentQuestionIndex(0);
+    setSelectedAnswers({});
+    setScore(0);
+    setFinalScore(0);
+    setFinalPercentage(0);
+    setTimeLeft(300);
+    setIsQuizActive(false);
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    localStorage.removeItem("token");
+    localStorage.removeItem("currentUser");
+    setCurrentView("home");
+  };
+
+  useEffect(() => {
+    const savedUser = localStorage.getItem("currentUser");
+
+    if (savedUser) {
+      try {
+        setCurrentUser(JSON.parse(savedUser));
+      } catch (error) {
+        console.error("Hibás user adat a localStorage-ben:", error);
+        localStorage.removeItem("currentUser");
+      }
+    }
+  }, []);
 
   const loadCategories = useCallback(async () => {
     try {
@@ -49,6 +87,7 @@ export default function App() {
 
   useEffect(() => {
     if (!isQuizActive || currentView !== "quiz") return;
+
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -78,13 +117,8 @@ export default function App() {
         return;
       }
 
+      resetQuizState();
       setQuestions(fetchedQuestions);
-      setCurrentQuestionIndex(0);
-      setSelectedAnswers({});
-      setScore(0);
-      setFinalScore(0);
-      setFinalPercentage(0);
-      setTimeLeft(300);
       setIsQuizActive(true);
       setCurrentView("quiz");
     } catch (e) {
@@ -113,7 +147,7 @@ export default function App() {
       try {
         const result = await submitQuiz({
           categoryName: selectedCategory?.name,
-          playerName: "Anonymous",
+          playerName: currentUser?.fullName || "Anonymous",
           totalQuestions: questions.length,
           timeSpent: 300 - timeLeft,
           sessionData: selectedAnswers,
@@ -138,19 +172,14 @@ export default function App() {
   const resetQuiz = () => {
     setCurrentView("home");
     setSelectedCategory(null);
-    setQuestions([]);
-    setCurrentQuestionIndex(0);
-    setSelectedAnswers({});
-    setScore(0);
-    setFinalScore(0);
-    setFinalPercentage(0);
-    setTimeLeft(300);
-    setIsQuizActive(false);
+    resetQuizState();
     setError(null);
   };
 
+  let content = null;
+
   if (currentView === "home") {
-    return (
+    content = (
       <HomePage
         loading={loading}
         error={error}
@@ -158,12 +187,17 @@ export default function App() {
         onRetry={loadCategories}
         onStartQuiz={startQuiz}
         onOpenProfile={() => setCurrentView("profile")}
+        onOpenAuth={() => {
+          setAuthMode("login");
+          setIsAuthModalOpen(true);
+        }}
+        currentUser={currentUser}
       />
     );
   }
 
   if (currentView === "quiz") {
-    return (
+    content = (
       <QuizPage
         loading={loading}
         error={error}
@@ -182,22 +216,81 @@ export default function App() {
   }
 
   if (currentView === "results") {
+    content = (
+      <ResultsPage
+        selectedCategory={selectedCategory}
+        finalScore={finalScore}
+        totalQuestions={questions.length}
+        finalPercentage={finalPercentage}
+        onReset={resetQuiz}
+        onRetrySame={() => selectedCategory && startQuiz(selectedCategory)}
+      />
+    );
+  }
+
+  if (currentView === "profile") {
+    content = (
+      <ProfilePage
+        onBack={() => setCurrentView("home")}
+        onLogout={handleLogout}
+        currentUser={currentUser}
+      />
+    );
+  }
+
   return (
-    <ResultsPage
-      selectedCategory={selectedCategory}
-      finalScore={finalScore}
-      totalQuestions={questions.length}
-      finalPercentage={finalPercentage}
-      onReset={resetQuiz}
-      onRetrySame={() => selectedCategory && startQuiz(selectedCategory)}
-    />
+    <>
+      {content}
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        mode={authMode}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSwitchMode={() =>
+          setAuthMode((prev) => (prev === "login" ? "register" : "login"))
+        }
+        onSubmit={async (data, mode) => {
+          try {
+            if (mode === "register") {
+              const result = await registerUser({
+                email: data.email,
+                password: data.password,
+                fullName: data.fullName,
+              });
+
+              const userData = {
+                id: result?.data?.id,
+                fullName: result?.data?.username,
+                email: result?.data?.email,
+                role: result?.data?.role,
+              };
+
+              setCurrentUser(userData);
+              localStorage.setItem("currentUser", JSON.stringify(userData));
+            } else {
+              const result = await loginUser({
+                email: data.email,
+                password: data.password,
+              });
+
+              const userData = {
+                id: result?.data?.id,
+                fullName: result?.data?.username,
+                email: result?.data?.email,
+                role: result?.data?.role,
+              };
+
+              setCurrentUser(userData);
+              localStorage.setItem("currentUser", JSON.stringify(userData));
+            }
+
+            setIsAuthModalOpen(false);
+          } catch (error) {
+            console.error("Auth hiba:", error);
+            alert(error.message || "Hiba történt a bejelentkezés során");
+          }
+        }}
+      />
+    </>
   );
-}
-
-if (currentView === "profile") {
-  return <ProfilePage onBack={() => setCurrentView("home")} />;
-}
-
-
-  return null;
 }
