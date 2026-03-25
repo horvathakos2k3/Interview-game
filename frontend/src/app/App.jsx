@@ -51,14 +51,20 @@ export default function App() {
 
   useEffect(() => {
     const savedUser = localStorage.getItem("currentUser");
+    const savedToken = localStorage.getItem("token");
 
-    if (savedUser) {
-      try {
-        setCurrentUser(JSON.parse(savedUser));
-      } catch (error) {
-        console.error("Hibás user adat a localStorage-ben:", error);
-        localStorage.removeItem("currentUser");
-      }
+    if (!savedUser || !savedToken) {
+      localStorage.removeItem("currentUser");
+      localStorage.removeItem("token");
+      return;
+    }
+
+    try {
+      setCurrentUser(JSON.parse(savedUser));
+    } catch (error) {
+      console.error("Hibás user adat a localStorage-ben:", error);
+      localStorage.removeItem("currentUser");
+      localStorage.removeItem("token");
     }
   }, []);
 
@@ -251,38 +257,52 @@ export default function App() {
         }
         onSubmit={async (data, mode) => {
           try {
-            if (mode === "register") {
-              const result = await registerUser({
-                email: data.email,
-                password: data.password,
-                fullName: data.fullName,
-              });
+          if (mode === "register") {
+            const result = await registerUser({
+              email: data.email,
+              password: data.password,
+              fullName: data.fullName,
+            });
 
-              const userData = {
-                id: result?.data?.id,
-                fullName: result?.data?.username,
-                email: result?.data?.email,
-                role: result?.data?.role,
-              };
+            const token = result?.data?.token;
+            const user = result?.data?.user;
 
-              setCurrentUser(userData);
-              localStorage.setItem("currentUser", JSON.stringify(userData));
-            } else {
-              const result = await loginUser({
-                email: data.email,
-                password: data.password,
-              });
+            const userData = {
+              id: user?.id,
+              fullName: user?.username,
+              email: user?.email,
+              role: user?.role,
+            };
 
-              const userData = {
-                id: result?.data?.id,
-                fullName: result?.data?.username,
-                email: result?.data?.email,
-                role: result?.data?.role,
-              };
-
-              setCurrentUser(userData);
-              localStorage.setItem("currentUser", JSON.stringify(userData));
+            if (token) {
+              localStorage.setItem("token", token);
             }
+
+            setCurrentUser(userData);
+            localStorage.setItem("currentUser", JSON.stringify(userData));
+        } else {
+            const result = await loginUser({
+              email: data.email,
+              password: data.password,
+            });
+
+            const token = result?.data?.token;
+            const user = result?.data?.user;
+
+            const userData = {
+              id: user?.id,
+              fullName: user?.username,
+              email: user?.email,
+              role: user?.role,
+            };
+
+            if (token) {
+              localStorage.setItem("token", token);
+            }
+
+            setCurrentUser(userData);
+            localStorage.setItem("currentUser", JSON.stringify(userData));
+          }
 
             setIsAuthModalOpen(false);
           } catch (error) {

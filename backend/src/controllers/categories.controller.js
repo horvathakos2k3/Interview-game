@@ -22,9 +22,13 @@ export const getCategories = async (req, res, next) => {
 
 export const getQuestionsByCategory = async (req, res, next) => {
   try {
-    const { categoryName } = req.params;
-    const limit = Number(req.query.limit || 10);
-    const random = String(req.query.random ?? "true") === "true";
+        const { categoryName } = req.params;
+        const limit = Number(req.query.limit || 10);
+        const random = String(req.query.random ?? "true") === "true";
+
+        if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+          return errorResponse(res, "A limit értékének 1 és 50 közötti egész számnak kell lennie", 400);
+        }
 
     const rows = await questionsRepo.getQuestionsByCategoryName({
       categoryName,
@@ -54,6 +58,14 @@ export const getLeaderboardByCategory = async (req, res, next) => {
   try {
     const { categoryName } = req.params;
     const limit = Number(req.query.limit || 10);
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+  return errorResponse(
+    res,
+    "A limit értékének 1 és 50 közötti egész számnak kell lennie",
+    400
+  );
+}
 
     const rows = await quizSessionsRepo.getLeaderboardByCategoryName({
       categoryName,

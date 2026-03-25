@@ -1,10 +1,10 @@
 import { Router } from "express";
 import { getMyStats, getMyQuizHistory } from "../controllers/users.controller.js";
-import { mockAuth } from "../middleware/mockAuth.js";
+import { authenticate } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
-router.get("/me/stats", mockAuth, getMyStats);
-router.get("/me/history", mockAuth, getMyQuizHistory);
+router.get("/me/stats", authenticate, getMyStats);
+router.get("/me/history", authenticate, getMyQuizHistory);
 
 export default router;
