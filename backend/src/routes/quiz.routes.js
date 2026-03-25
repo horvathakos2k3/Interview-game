@@ -1,9 +1,9 @@
 import { Router } from "express";
 import { submitQuiz } from "../controllers/quiz.controller.js";
-import { mockAuth } from "../middleware/mockAuth.js";
+import { authenticate } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
-router.post("/submit", mockAuth, submitQuiz);
+router.post("/submit", authenticate, submitQuiz);
 
 export default router;

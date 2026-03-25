@@ -10,4 +10,7 @@ export const env = {
   DB_NAME: process.env.DB_NAME || "interview_game",
   DB_PASSWORD: process.env.DB_PASSWORD || "password",
   DB_PORT: Number(process.env.DB_PORT || 5432),
+
+  JWT_SECRET: process.env.JWT_SECRET || "dev_secret_change_this",
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",
 };
