@@ -1,11 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { fetchQuestionsByCategory, deleteQuestionById } from "../services/adminApi.js";
+import {
+  fetchQuestionsByCategory,
+  deleteQuestionById,
+  updateQuestionById,
+} from "../services/adminApi.js";
 
 export default function AdminPage({ currentUser, onBack, categories = [] }) {
     const [selectedCategory, setSelectedCategory] = useState("");
     const [questions, setQuestions] = useState([]);
     const [loadingQuestions, setLoadingQuestions] = useState(false);
     const [questionsError, setQuestionsError] = useState("");
+    const [editingQuestionId, setEditingQuestionId] = useState(null);
+    const [editForm, setEditForm] = useState({
+      questionText: "",
+      explanation: "",
+      difficultyLevel: 1,
+      answers: [],
+    });
     useEffect(() => {
       const loadQuestions = async () => {
         if (!selectedCategory) {
@@ -34,6 +45,22 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
       loadQuestions();
     }, [selectedCategory]);
 
+    const handleStartEdit = (question) => {
+      setEditingQuestionId(question.id);
+      setEditForm({
+        questionText: question.question_text || "", 
+        explanation: question.explanation || "",
+        difficultyLevel: question.difficulty_level || 1,
+        answers: Array.isArray(question.answers)
+          ? question.answers.map((answer) => ({
+              id: answer.id,
+              optionText: answer.option_text || "",
+              isCorrect: Boolean(answer.is_correct),
+              optionOrder: answer.option_order,
+            }))
+          : [],
+      });
+    };
 
     const handleDeleteQuestion = async (questionId) => {
       const confirmed = window.confirm("Biztosan törölni szeretnéd ezt a kérdést?");
@@ -51,6 +78,38 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
         alert(error.message || "Nem sikerült törölni a kérdést.");
       }
     };
+
+    const handleSaveQuestion = async (questionId) => {
+  try {
+    const result = await updateQuestionById(questionId, {
+    questionText: editForm.questionText,
+    difficultyLevel: editForm.difficultyLevel,
+    explanation: editForm.explanation,
+    answers: editForm.answers,
+});
+
+    const updatedQuestion = result?.data;
+
+    setQuestions((prev) =>
+      prev.map((question) =>
+        question.id === questionId
+          ? {
+              ...question,
+              question_text: updatedQuestion.question_text,
+              difficulty_level: updatedQuestion.difficulty_level,
+              explanation: updatedQuestion.explanation,
+            }
+          : question
+      )
+    );
+
+    setEditingQuestionId(null);
+  } catch (error) {
+    console.error("Kérdés mentése sikertelen:", error);
+    alert(error.message || "Nem sikerült menteni a kérdést.");
+  }
+};
+
       return (
     <div className="min-h-screen bg-slate-100">
       <div className="container mx-auto px-4 py-8">
@@ -128,27 +187,104 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
             <span className="text-sm font-medium text-indigo-600">
               #{index + 1}
             </span>
-            <span className="text-sm text-slate-500">
-              Nehézség: {question.difficulty_level}
-            </span>
-          </div>
+{editingQuestionId === question.id ? (
+  <select
+    value={editForm.difficultyLevel}
+    onChange={(e) =>
+      setEditForm((prev) => ({
+        ...prev,
+        difficultyLevel: Number(e.target.value),
+      }))
+    }
+    className="rounded-lg border border-slate-300 px-2 py-1 text-sm text-slate-700"
+        >
+          <option value={1}>Nehézség: 1</option>
+          <option value={2}>Nehézség: 2</option>
+          <option value={3}>Nehézség: 3</option>
+          <option value={4}>Nehézség: 4</option>
+          <option value={5}>Nehézség: 5</option>
+        </select>
+      ) : (
+        <span className="text-sm text-slate-500">
+          Nehézség: {question.difficulty_level}
+        </span>
+      )}
+                </div>
 
+      <div className="flex gap-2">
+        {editingQuestionId === question.id ? (
+          <>
           <button
             type="button"
-            onClick={() => handleDeleteQuestion(question.id)}
-            className="rounded-lg bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700"
+            onClick={() => handleSaveQuestion(question.id)}
+            className="rounded-lg bg-green-600 px-3 py-1 text-sm text-white hover:bg-green-700"
           >
-            Törlés
+            Mentés
           </button>
+
+            <button
+              type="button"
+              onClick={() => setEditingQuestionId(null)}
+              className="rounded-lg bg-slate-500 px-3 py-1 text-sm text-white hover:bg-slate-600"
+            >
+              Mégse
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => handleStartEdit(question)}
+            className="rounded-lg bg-indigo-600 px-3 py-1 text-sm text-white hover:bg-indigo-700"
+          >
+            Szerkesztés
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => handleDeleteQuestion(question.id)}
+          className="rounded-lg bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700"
+        >
+          Törlés
+        </button>
+      </div>
         </div>
 
-          <h3 className="text-lg font-semibold text-slate-800">
-            {question.question_text}
-          </h3>
+          {editingQuestionId === question.id ? (
+            <input
+              type="text"
+              value={editForm.questionText}
+              onChange={(e) =>
+                setEditForm((prev) => ({
+                  ...prev,
+                  questionText: e.target.value,
+                }))
+              }
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-lg font-semibold text-slate-800"
+            />
+          ) : (
+            <h3 className="text-lg font-semibold text-slate-800">
+              {question.question_text}
+            </h3>
+          )}
 
-          <p className="mt-2 text-sm text-slate-600">
-            {question.explanation}
-          </p>
+          {editingQuestionId === question.id ? (
+          <textarea
+            value={editForm.explanation}
+            onChange={(e) =>
+              setEditForm((prev) => ({
+                ...prev,
+                explanation: e.target.value,
+              }))
+            }
+            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700"
+            rows={3}
+          />
+          ) : (
+            <p className="mt-2 text-sm text-slate-600">
+              {question.explanation}
+            </p>
+          )}
           {Array.isArray(question.answers) && question.answers.length > 0 && (
   <div className="mt-4">
     <p className="mb-2 text-sm font-semibold text-slate-700">
@@ -156,24 +292,64 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
     </p>
 
     <div className="space-y-2">
-      {question.answers.map((answer) => (
-        <div
-          key={answer.id}
-          className={`rounded-lg px-3 py-2 text-sm ${
-            answer.is_correct
-              ? "bg-green-100 text-green-800 border border-green-300"
-              : "bg-slate-100 text-slate-700 border border-slate-200"
-          }`}
-        >
-          <span className="font-medium mr-2">
-            {answer.option_order}.
-          </span>
+{(editingQuestionId === question.id ? editForm.answers : question.answers).map(
+  (answer, answerIndex) => (
+    <div
+      key={answer.id}
+      className={`rounded-lg px-3 py-2 text-sm ${
+        answer.isCorrect || answer.is_correct
+          ? "bg-green-100 text-green-800 border border-green-300"
+          : "bg-slate-100 text-slate-700 border border-slate-200"
+      }`}
+    >
+      <span className="font-medium mr-2">
+        {answer.optionOrder || answer.option_order}.
+      </span>
+
+{editingQuestionId === question.id ? (
+  <div className="flex items-center gap-3">
+    <input
+      type="radio"
+      name={`correct-answer-${question.id}`}
+      checked={Boolean(answer.isCorrect)}
+      onChange={() =>
+        setEditForm((prev) => ({
+          ...prev,
+          answers: prev.answers.map((item, index) => ({
+            ...item,
+            isCorrect: index === answerIndex,
+          })),
+        }))
+      }
+    />
+
+    <input
+        type="text"
+        value={answer.optionText}
+        onChange={(e) =>
+          setEditForm((prev) => ({
+            ...prev,
+            answers: prev.answers.map((item, index) =>
+              index === answerIndex
+                ? { ...item, optionText: e.target.value }
+                : item
+            ),
+          }))
+        }
+        className="w-full rounded-md border border-slate-300 px-2 py-1 text-sm text-slate-800"
+      />
+    </div>
+  ) : (
+        <>
           {answer.option_text}
           {answer.is_correct && (
             <span className="ml-2 font-semibold">(helyes)</span>
           )}
-        </div>
-      ))}
+        </>
+      )}
+    </div>
+  )
+)}
     </div>
   </div>
 )}
