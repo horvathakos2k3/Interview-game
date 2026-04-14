@@ -10,29 +10,41 @@ export default function HomePage({
   onStartQuiz,
   onOpenProfile,
   onOpenAuth,
+  onOpenAdmin,
   currentUser,
 }) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800">
       <div className="container mx-auto px-4 py-8">
         <div className="relative mb-12">
-          <div className="absolute top-0 right-0">
-            {currentUser ? (
+        <div className="absolute top-0 right-0 flex gap-2">
+          {currentUser ? (
+            <>
+              {currentUser.role === "admin" && (
+                <button
+                  onClick={onOpenAdmin}
+                  className="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-xl shadow-md"
+                >
+                  🛠 Admin
+                </button>
+              )}
+
               <button
                 onClick={onOpenProfile}
                 className="px-5 py-2 bg-white/15 hover:bg-white/25 text-white rounded-xl transition-all duration-300 shadow-md"
               >
                 👤 {currentUser.fullName}
               </button>
-            ) : (
-              <button
-                onClick={onOpenAuth}
-                className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-all duration-300 shadow-md"
-              >
-                🔐 Bejelentkezés
-              </button>
-            )}
-          </div>
+            </>
+          ) : (
+            <button
+              onClick={onOpenAuth}
+              className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-all duration-300 shadow-md"
+            >
+              🔐 Bejelentkezés
+            </button>
+          )}
+        </div>
 
           <div className="text-center pt-2">
             <h1 className="text-5xl md:text-6xl font-bold text-white mb-3">

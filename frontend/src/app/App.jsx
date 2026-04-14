@@ -6,7 +6,7 @@ import ProfilePage from "../pages/ProfilePage.jsx";
 import AuthModal from "../components/AuthModal.jsx";
 import { fetchCategories, fetchQuestions, submitQuiz } from "../services/quizApi.js";
 import { registerUser, loginUser } from "../services/authApi.js";
-
+import AdminPage from "../pages/AdminPage.jsx";
 export default function App() {
   const [currentView, setCurrentView] = useState("home");
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -197,6 +197,7 @@ export default function App() {
           setAuthMode("login");
           setIsAuthModalOpen(true);
         }}
+        onOpenAdmin={() => setCurrentView("admin")}
         currentUser={currentUser}
       />
     );
@@ -243,6 +244,16 @@ export default function App() {
       />
     );
   }
+
+    if (currentView === "admin") {
+      content = (
+        <AdminPage
+          currentUser={currentUser}
+          categories={categories}
+          onBack={() => setCurrentView("home")}
+    />
+  );
+}
 
   return (
     <>
