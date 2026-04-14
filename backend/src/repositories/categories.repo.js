@@ -11,3 +11,18 @@ export const getActiveCategoriesWithCounts = async () => {
   `);
   return result.rows;
 };
+
+export const getCategoryByName = async (name) => {
+  const result = await pool.query(
+    `
+    SELECT id, name, display_name
+    FROM categories
+    WHERE name = $1
+      AND is_active = true
+    LIMIT 1
+    `,
+    [name]
+  );
+
+  return result.rows[0] || null;
+};
