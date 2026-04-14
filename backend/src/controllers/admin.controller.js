@@ -1,0 +1,191 @@
+import * as categoriesRepo from "../repositories/categories.repo.js";
+import * as questionsRepo from "../repositories/questions.repo.js";
+
+export const createQuestion = async (req, res, next) => {
+  try {
+        const { categoryName, questionText, difficultyLevel, explanation, answers } = req.body;
+
+    if (!categoryName || !questionText || !explanation) {
+      return res.status(400).json({
+        success: false,
+        message: "A categoryName, questionText és explanation megadása kötelező",
+      });
+    }
+    if (answers !== undefined && !Array.isArray(answers)) {
+      return res.status(400).json({
+    success: false,
+    message: "Az answers mezőnek tömbnek kell lennie",
+  });
+}
+
+    if (Array.isArray(answers)) {
+      if (answers.length < 2) {
+        return res.status(400).json({
+      success: false,
+      message: "Legalább 2 válasz szükséges",
+    });
+  }
+
+  const correctCount = answers.filter((a) => a.isCorrect).length;
+
+  if (correctCount !== 1) {
+    return res.status(400).json({
+      success: false,
+      message: "Pontosan 1 helyes válasznak kell lennie",
+    });
+  }
+}
+
+    const category = await categoriesRepo.getCategoryByName(categoryName);
+
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        message: "A megadott kategória nem található",
+      });
+    }
+
+    const question = await questionsRepo.createQuestion({
+      categoryId: category.id,
+      questionText,
+      difficultyLevel: Number(difficultyLevel || 1),
+      explanation,
+    });
+
+    if (Array.isArray(answers) && answers.length > 0) {
+  for (let i = 0; i < answers.length; i++) {
+    const answer = answers[i];
+
+    await questionsRepo.createAnswerOption({
+      questionId: question.id,
+      optionText: answer.optionText,
+      isCorrect: Boolean(answer.isCorrect),
+      optionOrder: i + 1,
+    });
+  }
+}
+
+    return res.status(201).json({
+      success: true,
+      message: "Kérdés sikeresen létrehozva",
+      data: question,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteQuestion = async (req, res, next) => {
+  try {
+    const { questionId } = req.params;
+
+    if (!questionId) {
+      return res.status(400).json({
+        success: false,
+        message: "A questionId megadása kötelező",
+      });
+    }
+
+    const deletedQuestion = await questionsRepo.deleteQuestionById(questionId);
+
+    if (!deletedQuestion) {
+      return res.status(404).json({
+        success: false,
+        message: "A kérdés nem található",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Kérdés sikeresen törölve",
+      data: deletedQuestion,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateQuestion = async (req, res, next) => {
+  try {
+    const { questionId } = req.params;
+    const { questionText, difficultyLevel, explanation, answers } = req.body;
+
+    if (!questionId) {
+      return res.status(400).json({
+        success: false,
+        message: "A questionId megadása kötelező",
+      });
+    }
+
+    if (!questionText || !explanation) {
+      return res.status(400).json({
+        success: false,
+        message: "A questionText és explanation megadása kötelező",
+      });
+    }
+
+    if (answers !== undefined && !Array.isArray(answers)) {
+  return res.status(400).json({
+    success: false,
+    message: "Az answers mezőnek tömbnek kell lennie",
+  });
+}
+
+if (Array.isArray(answers)) {
+  if (answers.length < 2) {
+    return res.status(400).json({
+      success: false,
+      message: "Legalább 2 válasz szükséges",
+    });
+  }
+
+  const correctCount = answers.filter((a) => a.isCorrect).length;
+
+  if (correctCount !== 1) {
+    return res.status(400).json({
+      success: false,
+      message: "Pontosan 1 helyes válasznak kell lennie",
+    });
+  }
+}
+
+    const updatedQuestion = await questionsRepo.updateQuestionById({
+      questionId,
+      questionText,
+      difficultyLevel: Number(difficultyLevel || 1),
+      explanation,
+    });
+
+    if (Array.isArray(answers) && answers.length > 0) {
+  for (let i = 0; i < answers.length; i++) {
+    const answer = answers[i];
+
+    if (!answer.id) {
+      continue;
+    }
+
+    await questionsRepo.updateAnswerOptionById({
+      answerId: answer.id,
+      optionText: answer.optionText,
+      isCorrect: Boolean(answer.isCorrect),
+      optionOrder: i + 1,
+    });
+  }
+}
+
+    if (!updatedQuestion) {
+      return res.status(404).json({
+        success: false,
+        message: "A kérdés nem található",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Kérdés sikeresen frissítve",
+      data: updatedQuestion,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
