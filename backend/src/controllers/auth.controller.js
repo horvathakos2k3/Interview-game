@@ -25,17 +25,15 @@ export const register = async (req, res, next) => {
     }
 
     // Ellenőrizzük, hogy a firebaseUid valóban létezik Firebase-ben
-    let firebaseUser;
-    try {
-      firebaseUser = await firebaseAuth.getUser(firebaseUid);
-} catch (err) {
-  console.error("Firebase getUser hiba:", err);
-  console.error("Próbált firebaseUid:", firebaseUid);
-  return res.status(400).json({
-    success: false,
-    message: "Érvénytelen Firebase azonosító: " + err.message,
-  });
-}
+      let firebaseUser;
+      try {
+        firebaseUser = await firebaseAuth.getUser(firebaseUid);
+      } catch (err) {
+        return res.status(400).json({
+          success: false,
+          message: "Érvénytelen Firebase azonosító",
+        });
+      }
 
     // Védelem: a frontendtől kapott email egyezzen a Firebase-ben tárolttal
     if (firebaseUser.email?.toLowerCase() !== normalizedEmail) {
