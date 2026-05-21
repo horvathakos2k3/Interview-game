@@ -268,54 +268,44 @@ export default function App() {
         }
         onSubmit={async (data, mode) => {
           try {
-          if (mode === "register") {
-            const result = await registerUser({
-              email: data.email,
-              password: data.password,
-              fullName: data.fullName,
-            });
+            if (mode === "register") {
+              await registerUser({
+                email: data.email,
+                password: data.password,
+                fullName: data.fullName,
+              });
 
-            const token = result?.data?.token;
-            const user = result?.data?.user;
+              // Register után NEM lépünk be — az email verify után tud belépni
+              setIsAuthModalOpen(false);
+              alert(
+                "Sikeres regisztráció! Ellenőrizd az email fiókodat a megerősítéshez, majd jelentkezz be."
+              );
+            } else {
+              const result = await loginUser({
+                email: data.email,
+                password: data.password,
+              });
 
-            const userData = {
-              id: user?.id,
-              fullName: user?.username,
-              email: user?.email,
-              role: user?.role,
-            };
+              const token = result?.data?.token;
+              const user = result?.data?.user;
 
-            if (token) {
+              if (!token || !user) {
+                throw new Error("Hibás válasz a szervertől");
+              }
+
+              const userData = {
+                id: user.id,
+                fullName: user.username,
+                email: user.email,
+                role: user.role,
+              };
+
               localStorage.setItem("token", token);
+              setCurrentUser(userData);
+              localStorage.setItem("currentUser", JSON.stringify(userData));
+
+              setIsAuthModalOpen(false);
             }
-
-            setCurrentUser(userData);
-            localStorage.setItem("currentUser", JSON.stringify(userData));
-        } else {
-            const result = await loginUser({
-              email: data.email,
-              password: data.password,
-            });
-
-            const token = result?.data?.token;
-            const user = result?.data?.user;
-
-            const userData = {
-              id: user?.id,
-              fullName: user?.username,
-              email: user?.email,
-              role: user?.role,
-            };
-
-            if (token) {
-              localStorage.setItem("token", token);
-            }
-
-            setCurrentUser(userData);
-            localStorage.setItem("currentUser", JSON.stringify(userData));
-          }
-
-            setIsAuthModalOpen(false);
           } catch (error) {
             console.error("Auth hiba:", error);
             alert(error.message || "Hiba történt a bejelentkezés során");

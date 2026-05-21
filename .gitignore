@@ -95,3 +95,7 @@ jspm_packages/
 
 # TernJS port file
 .tern-port
+
+
+firebase-service-account.json
+*-firebase-adminsdk-*.json

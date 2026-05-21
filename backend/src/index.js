@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
+import "./config/firebase.js";
 
 // React 18 új API használata
 const root = ReactDOM.createRoot(document.getElementById('root'));
