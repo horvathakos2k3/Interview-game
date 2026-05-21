@@ -11,10 +11,11 @@ function getAuthHeaders() {
     : {};
 }
 
-export async function apiGet(path) {
+export async function apiGet(path, options = {}) {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: {
       ...getAuthHeaders(),
+      ...(options.headers || {}),
     },
   });
 
@@ -27,12 +28,13 @@ export async function apiGet(path) {
   return data;
 }
 
-export async function apiPost(path, body) {
+export async function apiPost(path, body, options = {}) {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       ...getAuthHeaders(),
+      ...(options.headers || {}),
     },
     body: JSON.stringify(body),
   });

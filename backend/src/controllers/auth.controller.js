@@ -1,44 +1,64 @@
 import * as authRepo from "../repositories/auth.repo.js";
-import bcrypt from "bcrypt";
+import { firebaseAuth } from "../config/firebase.js";
 import { signToken } from "../utils/jwt.js";
 
-const SALT_ROUNDS = 10;
-
-// REGISTER
+// REGISTER — Firebase user szinkronizálása a saját DB-vel
 export const register = async (req, res, next) => {
   try {
-        const { email, password, fullName } = req.body;
-        const normalizedEmail = email?.trim().toLowerCase();
-        const normalizedFullName = fullName?.trim();
-        
-        if (!normalizedEmail || !password || !normalizedFullName) {
-          return res.status(400).json({
-            success: false,
-            message: "Minden mező kötelező",
-          });
-        }
-        if (!normalizedEmail.includes("@")) {
-          return res.status(400).json({
-            success: false,
-            message: "Érvénytelen email cím",
-          });
-        }
+    const { email, fullName, firebaseUid } = req.body;
+    const normalizedEmail = email?.trim().toLowerCase();
+    const normalizedFullName = fullName?.trim();
 
-        const existingUser = await authRepo.findUserByEmail(normalizedEmail);
-
-    if (existingUser) {
+    // Alap validáció
+    if (!normalizedEmail || !normalizedFullName || !firebaseUid) {
       return res.status(400).json({
         success: false,
-        message: "Ez az email már használatban van",
+        message: "Minden mező kötelező (email, fullName, firebaseUid)",
       });
     }
 
-    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+    if (!normalizedEmail.includes("@")) {
+      return res.status(400).json({
+        success: false,
+        message: "Érvénytelen email cím",
+      });
+    }
 
-    const newUser = await authRepo.createUser({
+    // Ellenőrizzük, hogy a firebaseUid valóban létezik Firebase-ben
+    let firebaseUser;
+    try {
+      firebaseUser = await firebaseAuth.getUser(firebaseUid);
+} catch (err) {
+  console.error("Firebase getUser hiba:", err);
+  console.error("Próbált firebaseUid:", firebaseUid);
+  return res.status(400).json({
+    success: false,
+    message: "Érvénytelen Firebase azonosító: " + err.message,
+  });
+}
+
+    // Védelem: a frontendtől kapott email egyezzen a Firebase-ben tárolttal
+    if (firebaseUser.email?.toLowerCase() !== normalizedEmail) {
+      return res.status(400).json({
+        success: false,
+        message: "Az email nem egyezik a Firebase-ben regisztrálttal",
+      });
+    }
+
+    // Már létezik a DB-ben?
+    const existing = await authRepo.findUserByFirebaseUid(firebaseUid);
+    if (existing) {
+      return res.status(400).json({
+        success: false,
+        message: "Ez a felhasználó már regisztrálva van",
+      });
+    }
+
+    // Új user beszúrása
+    const newUser = await authRepo.createFirebaseUser({
       email: normalizedEmail,
       username: normalizedFullName,
-      passwordHash,
+      firebaseUid,
     });
 
     const token = signToken(newUser);
@@ -61,51 +81,51 @@ export const register = async (req, res, next) => {
   }
 };
 
-// LOGIN
+// LOGIN — Firebase ID token verifikálása és saját JWT kiadása
 export const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
-    const normalizedEmail = email?.trim().toLowerCase();
+    // ID token a Bearer headerből
+    const authHeader = req.headers.authorization;
 
-    if (!normalizedEmail || !password) {
-      return res.status(400).json({
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
         success: false,
-        message: "Email és jelszó kötelező",
+        message: "Hiányzó Firebase ID token",
       });
     }
 
-    if (!normalizedEmail.includes("@")) {
-      return res.status(400).json({
+    const idToken = authHeader.split(" ")[1];
+
+    // Token verifikálása Firebase-en keresztül
+    let decoded;
+    try {
+      decoded = await firebaseAuth.verifyIdToken(idToken);
+    } catch (err) {
+      return res.status(401).json({
         success: false,
-        message: "Érvénytelen email cím",
+        message: "Érvénytelen vagy lejárt Firebase token",
       });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({
+    // Email verification kötelező
+    if (!decoded.email_verified) {
+      return res.status(403).json({
         success: false,
-        message: "A jelszónak legalább 6 karakter hosszúnak kell lennie",
+        message: "Erősítsd meg az email címed a belépéshez",
       });
     }
 
-    const user = await authRepo.findUserByEmail(normalizedEmail);
+    // User keresése a saját DB-ben
+    const user = await authRepo.findUserByFirebaseUid(decoded.uid);
 
     if (!user) {
-      return res.status(400).json({
+      return res.status(404).json({
         success: false,
-        message: "Hibás email vagy jelszó",
+        message: "A felhasználó nincs regisztrálva a rendszerben",
       });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password_hash);
-
-    if (!isMatch) {
-      return res.status(400).json({
-        success: false,
-        message: "Hibás email vagy jelszó",
-      });
-    }
-
+    // Saját JWT kiadása — innentől minden további request ezzel megy
     const token = signToken(user);
 
     res.json({
