@@ -1,15 +1,47 @@
-import { apiPost } from "./api";
+import { apiGet, apiPost } from "./api";
 
-/**
- * Új kérdés javaslat beküldése.
- *
- * @param {Object} payload
- * @param {string} payload.categoryId
- * @param {string} payload.questionText
- * @param {number} payload.difficultyLevel
- * @param {string} payload.explanation
- * @param {Array} payload.answers - [{ optionText, isCorrect, optionOrder }, ...]
- * @returns {Promise<{ success: true, message: string, data: { id, submittedAt } }>}
- */
 export const suggestQuestion = (payload) =>
   apiPost("/pending-questions", payload);
+
+
+export const fetchPendingQuestions = () => apiGet("/pending-questions");
+
+
+export const fetchPendingQuestionById = (id) =>
+  apiGet(`/pending-questions/${id}`);
+
+
+export const updatePendingQuestion = (id, payload) =>
+  fetch(`${apiBase()}/pending-questions/${id}`, {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify(payload),
+  }).then(handleResponse);
+
+
+export const approvePendingQuestion = (id) =>
+  apiPost(`/pending-questions/${id}/approve`, {});
+
+
+export const rejectPendingQuestion = (id, reason) =>
+  apiPost(`/pending-questions/${id}/reject`, { reason });
+
+function apiBase() {
+  return process.env.REACT_APP_API_URL || "http://localhost:5000/api";
+}
+
+function authHeaders() {
+  const token = localStorage.getItem("token");
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+async function handleResponse(res) {
+  const data = await res.json();
+  if (!res.ok || data?.success === false) {
+    throw new Error(data?.message || "Request failed");
+  }
+  return data;
+}
