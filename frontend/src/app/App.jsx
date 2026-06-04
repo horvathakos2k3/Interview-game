@@ -222,18 +222,20 @@ export default function App() {
     );
   }
 
-  if (currentView === "results") {
-    content = (
-      <ResultsPage
-        selectedCategory={selectedCategory}
-        finalScore={finalScore}
-        totalQuestions={questions.length}
-        finalPercentage={finalPercentage}
-        onReset={resetQuiz}
-        onRetrySame={() => selectedCategory && startQuiz(selectedCategory)}
-      />
-    );
-  }
+if (currentView === "results") {
+  content = (
+    <ResultsPage
+      selectedCategory={selectedCategory}
+      finalScore={finalScore}
+      totalQuestions={questions.length}
+      finalPercentage={finalPercentage}
+      onReset={resetQuiz}
+      onRetrySame={() => selectedCategory && startQuiz(selectedCategory)}
+      currentUser={currentUser}
+      categories={categories}
+    />
+  );
+}
 
   if (currentView === "profile") {
     content = (
