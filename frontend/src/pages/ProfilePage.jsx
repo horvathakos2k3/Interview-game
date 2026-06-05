@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { fetchMyStats, fetchMyHistory } from "../services/userApi";
+import MySuggestionsList from "../components/MySuggestionsList.jsx";
 
 export default function ProfilePage({ onBack, onLogout, currentUser }) {
   const [stats, setStats] = useState(null);
@@ -195,6 +196,11 @@ export default function ProfilePage({ onBack, onLogout, currentUser }) {
               })}
             </div>
           )}
+        </div>
+
+        <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-6 md:p-8 shadow-2xl mt-8">
+          <h2 className="text-2xl md:text-3xl font-bold mb-6">💡 Saját javaslataim</h2>
+          <MySuggestionsList />
         </div>
       </div>
     </div>

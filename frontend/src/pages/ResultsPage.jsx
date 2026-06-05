@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import SuggestQuestionModal from "../components/SuggestQuestionModal.jsx";
 
 export default function ResultsPage({
   selectedCategory,
@@ -7,7 +8,11 @@ export default function ResultsPage({
   finalPercentage = 0,
   onReset,
   onRetrySame,
+  currentUser,
+  categories = [],
 }) {
+  const [isSuggestModalOpen, setIsSuggestModalOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800">
       <div className="container mx-auto px-4 py-8">
@@ -40,9 +45,24 @@ export default function ResultsPage({
             >
               🎯 Ugyanez újra
             </button>
+
+            {currentUser && (
+              <button
+                onClick={() => setIsSuggestModalOpen(true)}
+                className="w-full px-8 py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-lg font-semibold hover:from-amber-600 hover:to-orange-700 transition-all duration-300"
+              >
+                💡 Új kérdés javaslása
+              </button>
+            )}
           </div>
         </div>
       </div>
+
+      <SuggestQuestionModal
+        isOpen={isSuggestModalOpen}
+        onClose={() => setIsSuggestModalOpen(false)}
+        categories={categories}
+      />
     </div>
   );
 }
