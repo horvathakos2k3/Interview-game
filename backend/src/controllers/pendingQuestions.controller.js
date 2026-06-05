@@ -247,7 +247,7 @@ export const rejectPending = async (req, res, next) => {
       });
     }
 
-    const deleted = await pendingRepo.rejectPendingQuestion(id);
+    const deleted = await pendingRepo.rejectPendingQuestion(id, trimmedReason);
 
     if (!deleted) {
       return res.status(404).json({
@@ -266,6 +266,47 @@ export const rejectPending = async (req, res, next) => {
         submittedBy: deleted.submitted_by,
         reason: trimmedReason,
       },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+export const listMyPending = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    const items = await pendingRepo.listMyPendingQuestions(userId);
+
+    return res.json({
+      success: true,
+      data: { items, count: items.length },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+export const withdrawMyPending = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user.id;
+
+    const withdrawn = await pendingRepo.withdrawPendingQuestion(id, userId);
+
+    if (!withdrawn) {
+      return res.status(404).json({
+        success: false,
+        message:
+          "A javaslat nem található, vagy már nem visszavonható (az admin döntött róla)",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "A javaslat visszavonva",
+      data: { id: withdrawn.id },
     });
   } catch (err) {
     next(err);

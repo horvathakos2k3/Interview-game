@@ -1,7 +1,10 @@
 import { pool } from "../config/db.js";
 
-// Megszámolja egy user "pending" státuszú javaslatait
-// (a limit check-hez kell — max 10 függőben lévő javaslat per user)
+// ─────────────────────────────────────────────────────────────────────
+// User műveletek
+// ─────────────────────────────────────────────────────────────────────
+
+// Megszámolja egy user "pending" státuszú javaslatait (limit check-hez)
 export const countPendingByUser = async (userId) => {
   const result = await pool.query(
     `
@@ -17,21 +20,19 @@ export const countPendingByUser = async (userId) => {
 };
 
 // Új pending kérdés beszúrása a 4 válaszlehetőséggel együtt
-// Tranzakcióban fut: vagy minden sikerül, vagy semmi
 export const createPendingQuestion = async ({
   categoryId,
   submittedBy,
   questionText,
   difficultyLevel,
   explanation,
-  answers, // [{ optionText, isCorrect, optionOrder }, ...]
+  answers,
 }) => {
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
 
-    // 1. A pending_questions sor beszúrása
     const questionResult = await client.query(
       `
       INSERT INTO pending_questions
@@ -45,7 +46,6 @@ export const createPendingQuestion = async ({
 
     const pendingQuestion = questionResult.rows[0];
 
-    // 2. A 4 válaszlehetőség beszúrása
     const insertedAnswers = [];
     for (const answer of answers) {
       const answerResult = await client.query(
@@ -79,8 +79,55 @@ export const createPendingQuestion = async ({
   }
 };
 
-// Az összes pending kérdés listája, kategória név és javasoló email-lel
-// A 4 választ itt NEM kérjük le — az csak az edit/approve view-ban kell
+// Egy user saját javaslatai - minden státusszal (pending, approved, rejected)
+export const listMyPendingQuestions = async (userId) => {
+  const result = await pool.query(
+    `
+    SELECT
+      pq.id,
+      pq.question_text,
+      pq.difficulty_level,
+      pq.status,
+      pq.rejection_reason,
+      pq.submitted_at,
+      pq.reviewed_at,
+      c.name AS category_name,
+      c.display_name AS category_display_name
+    FROM pending_questions pq
+    JOIN categories c ON c.id = pq.category_id
+    WHERE pq.submitted_by = $1
+    ORDER BY pq.submitted_at DESC
+    `,
+    [userId]
+  );
+
+  return result.rows;
+};
+
+// User visszavonja a saját pending javaslatát
+// Csak akkor sikeres, ha:
+//   - a sor az adott user-é
+//   - státusza még 'pending' (approved/rejected már nem visszavonható)
+export const withdrawPendingQuestion = async (id, userId) => {
+  const result = await pool.query(
+    `
+    DELETE FROM pending_questions
+    WHERE id = $1
+      AND submitted_by = $2
+      AND status = 'pending'
+    RETURNING id
+    `,
+    [id, userId]
+  );
+
+  return result.rows[0] || null;
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// Admin műveletek
+// ─────────────────────────────────────────────────────────────────────
+
+// Pending kérdések listája (csak 'pending' státusszal)
 export const listPendingQuestions = async () => {
   const result = await pool.query(
     `
@@ -108,7 +155,7 @@ export const listPendingQuestions = async () => {
   return result.rows;
 };
 
-// Egy konkrét pending kérdés a 4 válasszal, kategória + javasoló info-val
+// Egy konkrét pending kérdés a 4 válasszal
 export const findPendingByIdWithOptions = async (id) => {
   const questionResult = await pool.query(
     `
@@ -153,8 +200,7 @@ export const findPendingByIdWithOptions = async (id) => {
   };
 };
 
-// Pending kérdés szerkesztése (admin által)
-// A kérdés szöveges mezői + a 4 válasz cserélhető
+// Pending kérdés szerkesztése
 export const updatePendingQuestion = async (
   id,
   { questionText, difficultyLevel, explanation, answers }
@@ -164,7 +210,6 @@ export const updatePendingQuestion = async (
   try {
     await client.query("BEGIN");
 
-    // 1. A kérdés mezőinek frissítése
     const questionResult = await client.query(
       `
       UPDATE pending_questions
@@ -172,6 +217,7 @@ export const updatePendingQuestion = async (
           difficulty_level = $2,
           explanation = $3
       WHERE id = $4
+        AND status = 'pending'
       RETURNING id, question_text, difficulty_level, explanation, status
       `,
       [questionText, difficultyLevel, explanation, id]
@@ -182,13 +228,11 @@ export const updatePendingQuestion = async (
       return null;
     }
 
-    // 2. A meglévő válaszok törlése
     await client.query(
       "DELETE FROM pending_answer_options WHERE pending_question_id = $1",
       [id]
     );
 
-    // 3. Az új válaszok beszúrása
     const insertedAnswers = [];
     for (const answer of answers) {
       const answerResult = await client.query(
@@ -217,16 +261,16 @@ export const updatePendingQuestion = async (
   }
 };
 
-// Pending kérdés elfogadása: áthelyezés questions + answer_options táblákba,
-// törlés a pending táblákból
+// Pending kérdés elfogadása
+// SOFT delete: a sort nem töröljük, csak status = 'approved'
+// A kérdés átkerül a fő questions + answer_options táblákba
 export const approvePendingQuestion = async (id) => {
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
 
-    // 1. A pending kérdés + válaszai lekérése (FOR UPDATE: zárolja a sort
-    //    a tranzakció idejére, hogy közben más ne módosítsa)
+    // FOR UPDATE: zárolja a sort, csak 'pending' státuszú elfogadható
     const pendingResult = await client.query(
       `
       SELECT
@@ -236,11 +280,13 @@ export const approvePendingQuestion = async (id) => {
         pq.difficulty_level,
         pq.explanation,
         pq.submitted_by,
+        pq.status,
         u.email AS submitter_email,
         u.username AS submitter_username
       FROM pending_questions pq
       JOIN users u ON u.id = pq.submitted_by
       WHERE pq.id = $1
+        AND pq.status = 'pending'
       FOR UPDATE
       `,
       [id]
@@ -262,7 +308,7 @@ export const approvePendingQuestion = async (id) => {
       [id]
     );
 
-    // 2. Beszúrás a questions táblába
+    // Beszúrás a questions táblába
     const newQuestionResult = await client.query(
       `
       INSERT INTO questions
@@ -280,7 +326,7 @@ export const approvePendingQuestion = async (id) => {
 
     const newQuestion = newQuestionResult.rows[0];
 
-    // 3. Válaszok beszúrása az answer_options táblába
+    // Válaszok beszúrása az answer_options táblába
     for (const a of pendingAnswers.rows) {
       await client.query(
         `
@@ -292,9 +338,16 @@ export const approvePendingQuestion = async (id) => {
       );
     }
 
-    // 4. A pending sor törlése
-    //    A pending_answer_options magától törlődik az ON DELETE CASCADE miatt
-    await client.query("DELETE FROM pending_questions WHERE id = $1", [id]);
+    // Soft delete: a pending sort státuszra állítjuk + reviewed_at
+    await client.query(
+      `
+      UPDATE pending_questions
+      SET status = 'approved',
+          reviewed_at = CURRENT_TIMESTAMP
+      WHERE id = $1
+      `,
+      [id]
+    );
 
     await client.query("COMMIT");
 
@@ -314,17 +367,21 @@ export const approvePendingQuestion = async (id) => {
   }
 };
 
-// Pending kérdés elutasítása: törlés (a pending_answer_options magától CASCADE)
-// A rejection_reason most nem kerül tárolásra, mert azonnal törlünk.
-// A reason paramétert a controller használja a notification-höz (Fázis 5).
-export const rejectPendingQuestion = async (id) => {
+// Pending kérdés elutasítása
+// SOFT delete: a sort nem töröljük, csak status = 'rejected'
+// rejection_reason mentve, hogy a user lássa az indokot
+export const rejectPendingQuestion = async (id, reason) => {
   const result = await pool.query(
     `
-    DELETE FROM pending_questions
+    UPDATE pending_questions
+    SET status = 'rejected',
+        rejection_reason = $2,
+        reviewed_at = CURRENT_TIMESTAMP
     WHERE id = $1
+      AND status = 'pending'
     RETURNING id, submitted_by
     `,
-    [id]
+    [id, reason]
   );
 
   return result.rows[0] || null;

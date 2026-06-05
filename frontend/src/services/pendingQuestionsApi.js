@@ -4,6 +4,17 @@ export const suggestQuestion = (payload) =>
   apiPost("/pending-questions", payload);
 
 
+export const fetchMyPendingQuestions = () =>
+  apiGet("/pending-questions/my");
+
+
+export const withdrawMyPendingQuestion = (id) =>
+  fetch(`${apiBase()}/pending-questions/${id}/mine`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  }).then(handleResponse);
+
+
 export const fetchPendingQuestions = () => apiGet("/pending-questions");
 
 
