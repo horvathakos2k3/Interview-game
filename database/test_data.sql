@@ -17,7 +17,9 @@ INSERT INTO categories (name, display_name, icon, color) VALUES
 ('deployment', 'CI/CD & Docker', '🚀', 'bg-sky-500'),
 ('git', 'Git & Version Control', '📝', 'bg-gray-600'),
 ('databases', 'Database & JPA/Hibernate', '🗃️', 'bg-teal-500'),
-('sql', 'SQL Fundamentals', '💾', 'bg-slate-500');
+('sql', 'SQL Fundamentals', '💾', 'bg-slate-500')   
+ON CONFLICT (name) DO NOTHING;
+
 
 -- JAVA BASICS QUESTIONS
 INSERT INTO questions (category_id, question_text, explanation) VALUES 

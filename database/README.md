@@ -27,6 +27,7 @@ psql -d interview_game -f schema.sql
 
 # 3. Migrations in order
 psql -d interview_game -f migrations/001_add_users.sql
+psql -d interview_game -f migrations/002_add_pending_questions.sql
 
 # 4. (Optional) Test data
 psql -d interview_game -f test_data.sql
