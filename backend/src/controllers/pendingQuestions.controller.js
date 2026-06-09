@@ -3,10 +3,7 @@ import { pool } from "../config/db.js";
 
 const MAX_PENDING_PER_USER = 10;
 
-// ─────────────────────────────────────────────────────────────────────
-// Közös validáció — a kérdés mezői + a 4 válasz
-// Visszatérési érték: { error: string } vagy { data: normalizedPayload }
-// ─────────────────────────────────────────────────────────────────────
+
 const validateQuestionPayload = (body) => {
   const { questionText, difficultyLevel, explanation, answers } = body;
 
@@ -16,27 +13,27 @@ const validateQuestionPayload = (body) => {
     !explanation ||
     !Array.isArray(answers)
   ) {
-    return { error: "Minden mező kötelező" };
+    return { error: "All fields are required" };
   }
 
   const trimmedQuestion = String(questionText).trim();
   const trimmedExplanation = String(explanation).trim();
   const difficulty = Number(difficultyLevel);
 
-  if (!trimmedQuestion) return { error: "A kérdés szövege nem lehet üres" };
-  if (!trimmedExplanation) return { error: "A magyarázat nem lehet üres" };
+  if (!trimmedQuestion) return { error: "The question text cannot be empty" };
+  if (!trimmedExplanation) return { error: "The explanation cannot be empty" };
 
   if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5) {
-    return { error: "A nehézségi szint 1 és 5 között kell legyen" };
+    return { error: "The difficulty level must be an integer between 1 and 5" };
   }
 
   if (answers.length !== 4) {
-    return { error: "Pontosan 4 válaszlehetőség szükséges" };
+    return { error: "Exactly 4 answer options are required" };
   }
 
   const correctCount = answers.filter((a) => a.isCorrect === true).length;
   if (correctCount !== 1) {
-    return { error: "Pontosan egy helyes választ kell megjelölni" };
+    return { error: "Exactly one correct answer is required" };
   }
 
   const orders = answers.map((a) => Number(a.optionOrder)).sort();
@@ -47,12 +44,12 @@ const validateQuestionPayload = (body) => {
     orders[2] !== 3 ||
     orders[3] !== 4
   ) {
-    return { error: "A válaszok sorszámai 1, 2, 3, 4 kell legyenek" };
+    return { error: "The answer options must have order numbers 1, 2, 3, 4" };
   }
 
   for (const a of answers) {
     if (!a.optionText || !String(a.optionText).trim()) {
-      return { error: "Egyetlen válasz sem lehet üres" };
+      return { error: "None of the answer options can be empty" };
     }
   }
 
@@ -72,29 +69,23 @@ const validateQuestionPayload = (body) => {
   };
 };
 
-// ─────────────────────────────────────────────────────────────────────
-// POST /api/pending-questions
-// User által beküldött kérdés javaslat
-// ─────────────────────────────────────────────────────────────────────
+
 export const suggestQuestion = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const { categoryId } = req.body;
 
-    // Kategória mező megléte
     if (!categoryId) {
       return res
         .status(400)
-        .json({ success: false, message: "A kategória kötelező" });
+        .json({ success: false, message: "The category is required" });
     }
 
-    // A többi mező validációja
     const validation = validateQuestionPayload(req.body);
     if (validation.error) {
       return res.status(400).json({ success: false, message: validation.error });
     }
 
-    // Kategória létezésének ellenőrzése
     const categoryCheck = await pool.query(
       "SELECT id FROM categories WHERE id = $1 AND is_active = true LIMIT 1",
       [categoryId]
@@ -102,15 +93,14 @@ export const suggestQuestion = async (req, res, next) => {
     if (categoryCheck.rowCount === 0) {
       return res
         .status(404)
-        .json({ success: false, message: "A megadott kategória nem létezik" });
+        .json({ success: false, message: "The specified category does not exist" });
     }
 
-    // Limit check
     const pendingCount = await pendingRepo.countPendingByUser(userId);
     if (pendingCount >= MAX_PENDING_PER_USER) {
       return res.status(429).json({
         success: false,
-        message: `Túl sok függőben lévő javaslatod van (maximum ${MAX_PENDING_PER_USER}). Várd meg az admin döntését a korábbiakról.`,
+        message: `You have too many pending suggestions (maximum ${MAX_PENDING_PER_USER}). Please wait for the admin's decision on the previous ones.`,
       });
     }
 
@@ -122,7 +112,7 @@ export const suggestQuestion = async (req, res, next) => {
 
     return res.status(201).json({
       success: true,
-      message: "Köszönjük a javaslatod! Az admin meg fogja nézni.",
+      message: "Thank you for your suggestion! The admin will review it.",
       data: { id: created.id, submittedAt: created.submitted_at },
     });
   } catch (err) {
@@ -130,10 +120,7 @@ export const suggestQuestion = async (req, res, next) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────────────
-// GET /api/pending-questions
-// Admin: pending kérdések listája
-// ─────────────────────────────────────────────────────────────────────
+
 export const listPending = async (req, res, next) => {
   try {
     const items = await pendingRepo.listPendingQuestions();
@@ -146,10 +133,7 @@ export const listPending = async (req, res, next) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────────────
-// GET /api/pending-questions/:id
-// Admin: egy konkrét pending kérdés a válaszokkal
-// ─────────────────────────────────────────────────────────────────────
+
 export const getPendingById = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -158,7 +142,7 @@ export const getPendingById = async (req, res, next) => {
     if (!pending) {
       return res.status(404).json({
         success: false,
-        message: "A kérdés nem található",
+        message: "The question was not found",
       });
     }
 
@@ -168,10 +152,6 @@ export const getPendingById = async (req, res, next) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────────────
-// PUT /api/pending-questions/:id
-// Admin: pending kérdés szerkesztése
-// ─────────────────────────────────────────────────────────────────────
 export const updatePending = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -186,13 +166,13 @@ export const updatePending = async (req, res, next) => {
     if (!updated) {
       return res.status(404).json({
         success: false,
-        message: "A kérdés nem található",
+        message: "The question was not found",
       });
     }
 
     return res.json({
       success: true,
-      message: "A kérdés frissítve",
+      message: "The question was updated",
       data: updated,
     });
   } catch (err) {
@@ -200,10 +180,7 @@ export const updatePending = async (req, res, next) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────────────
-// POST /api/pending-questions/:id/approve
-// Admin: pending kérdés elfogadása (átkerül questions-be)
-// ─────────────────────────────────────────────────────────────────────
+
 export const approvePending = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -213,13 +190,13 @@ export const approvePending = async (req, res, next) => {
     if (!result) {
       return res.status(404).json({
         success: false,
-        message: "A kérdés nem található",
+        message: "The question was not found",
       });
     }
 
     return res.json({
       success: true,
-      message: "A kérdés elfogadva és bekerült a kérdések közé",
+      message: "The question was approved and added to the questions",
       data: {
         newQuestionId: result.newQuestion.id,
         submitter: result.submitter,
@@ -230,10 +207,7 @@ export const approvePending = async (req, res, next) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────────────
-// POST /api/pending-questions/:id/reject
-// Admin: pending kérdés elutasítása (törlés indoklással)
-// ─────────────────────────────────────────────────────────────────────
+
 export const rejectPending = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -243,7 +217,7 @@ export const rejectPending = async (req, res, next) => {
     if (!trimmedReason) {
       return res.status(400).json({
         success: false,
-        message: "Az elutasítás okát meg kell adni",
+        message: "The reason for rejection must be provided",
       });
     }
 
@@ -252,15 +226,14 @@ export const rejectPending = async (req, res, next) => {
     if (!deleted) {
       return res.status(404).json({
         success: false,
-        message: "A kérdés nem található",
+        message: "The question was not found",
       });
     }
 
-    // A reason most még nem kerül tárolásra (a sor törlődött),
-    // de a Fázis 5 notification-höz át lehet majd adni.
+
     return res.json({
       success: true,
-      message: "A kérdés elutasítva",
+      message: "The question was rejected",
       data: {
         rejectedId: deleted.id,
         submittedBy: deleted.submitted_by,
@@ -299,13 +272,13 @@ export const withdrawMyPending = async (req, res, next) => {
       return res.status(404).json({
         success: false,
         message:
-          "A javaslat nem található, vagy már nem visszavonható (az admin döntött róla)",
+          "The suggestion was not found, or it can no longer be withdrawn (the admin has made a decision)",
       });
     }
 
     return res.json({
       success: true,
-      message: "A javaslat visszavonva",
+      message: "The suggestion has been withdrawn",
       data: { id: withdrawn.id },
     });
   } catch (err) {

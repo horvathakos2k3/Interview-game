@@ -9,7 +9,7 @@ const authLimiter = rateLimit({
   max: 10,
   message: {
     success: false,
-    message: "Túl sok próbálkozás, próbáld újra később",
+    message: "Too many attempts, please try again later",
   },
 });
 

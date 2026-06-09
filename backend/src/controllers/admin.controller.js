@@ -8,13 +8,13 @@ export const createQuestion = async (req, res, next) => {
     if (!categoryName || !questionText || !explanation) {
       return res.status(400).json({
         success: false,
-        message: "A categoryName, questionText és explanation megadása kötelező",
+        message: "categoryName, questionText and explanation are required",
       });
     }
     if (answers !== undefined && !Array.isArray(answers)) {
       return res.status(400).json({
     success: false,
-    message: "Az answers mezőnek tömbnek kell lennie",
+    message: "The answers field must be an array",
   });
 }
 
@@ -22,7 +22,7 @@ export const createQuestion = async (req, res, next) => {
       if (answers.length < 2) {
         return res.status(400).json({
       success: false,
-      message: "Legalább 2 válasz szükséges",
+      message: "At least 2 answer options are required",
     });
   }
 
@@ -31,7 +31,7 @@ export const createQuestion = async (req, res, next) => {
   if (correctCount !== 1) {
     return res.status(400).json({
       success: false,
-      message: "Pontosan 1 helyes válasznak kell lennie",
+      message: "Exactly 1 correct answer is required",
     });
   }
 }
@@ -41,7 +41,7 @@ export const createQuestion = async (req, res, next) => {
     if (!category) {
       return res.status(404).json({
         success: false,
-        message: "A megadott kategória nem található",
+        message: "The specified category was not found",
       });
     }
 
@@ -67,7 +67,7 @@ export const createQuestion = async (req, res, next) => {
 
     return res.status(201).json({
       success: true,
-      message: "Kérdés sikeresen létrehozva",
+      message: "Question created successfully",
       data: question,
     });
   } catch (err) {
@@ -82,7 +82,7 @@ export const deleteQuestion = async (req, res, next) => {
     if (!questionId) {
       return res.status(400).json({
         success: false,
-        message: "A questionId megadása kötelező",
+        message: "The questionId is required",
       });
     }
 
@@ -91,13 +91,13 @@ export const deleteQuestion = async (req, res, next) => {
     if (!deletedQuestion) {
       return res.status(404).json({
         success: false,
-        message: "A kérdés nem található",
+        message: "The question was not found",
       });
     }
 
     return res.json({
       success: true,
-      message: "Kérdés sikeresen törölve",
+      message: "Question deleted successfully",
       data: deletedQuestion,
     });
   } catch (err) {
@@ -113,21 +113,21 @@ export const updateQuestion = async (req, res, next) => {
     if (!questionId) {
       return res.status(400).json({
         success: false,
-        message: "A questionId megadása kötelező",
+        message: "The questionId is required",
       });
     }
 
     if (!questionText || !explanation) {
       return res.status(400).json({
         success: false,
-        message: "A questionText és explanation megadása kötelező",
+        message: "The questionText and explanation are required",
       });
     }
 
     if (answers !== undefined && !Array.isArray(answers)) {
   return res.status(400).json({
     success: false,
-    message: "Az answers mezőnek tömbnek kell lennie",
+    message: "The answers field must be an array",
   });
 }
 
@@ -135,7 +135,7 @@ if (Array.isArray(answers)) {
   if (answers.length < 2) {
     return res.status(400).json({
       success: false,
-      message: "Legalább 2 válasz szükséges",
+      message: "At least 2 answer options are required",
     });
   }
 
@@ -144,7 +144,7 @@ if (Array.isArray(answers)) {
   if (correctCount !== 1) {
     return res.status(400).json({
       success: false,
-      message: "Pontosan 1 helyes válasznak kell lennie",
+      message: "Exactly 1 correct answer is required",
     });
   }
 }
@@ -176,13 +176,13 @@ if (Array.isArray(answers)) {
     if (!updatedQuestion) {
       return res.status(404).json({
         success: false,
-        message: "A kérdés nem található",
+        message: "The question was not found",
       });
     }
 
     return res.json({
       success: true,
-      message: "Kérdés sikeresen frissítve",
+      message: "Question updated successfully",
       data: updatedQuestion,
     });
   } catch (err) {

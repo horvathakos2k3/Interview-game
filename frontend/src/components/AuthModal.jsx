@@ -30,24 +30,24 @@ export default function AuthModal({
 
   const validate = () => {
     if (!formData.email || !formData.password) {
-      return "Email és jelszó kötelező";
+      return "Email and password are required";
     }
 
     if (!formData.email.includes("@")) {
-      return "Érvénytelen email cím";
+      return "Invalid email address";
     }
 
     if (formData.password.length < 6) {
-      return "A jelszónak legalább 6 karakter hosszúnak kell lennie";
+      return "Password must be at least 6 characters long";
     }
 
     if (isRegister) {
       if (!formData.fullName) {
-        return "A név megadása kötelező";
+        return "Name is required";
       }
 
       if (formData.password !== formData.confirmPassword) {
-        return "A jelszavak nem egyeznek";
+        return "Passwords do not match";
       }
     }
 
@@ -73,7 +73,7 @@ export default function AuthModal({
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold text-slate-800">
-            {isRegister ? "Regisztráció" : "Bejelentkezés"}
+            {isRegister ? "Sign up" : "Log in"}
           </h2>
 
           <button
@@ -95,7 +95,7 @@ export default function AuthModal({
             <input
               type="text"
               name="fullName"
-              placeholder="Teljes név"
+              placeholder="Full name"
               value={formData.fullName}
               onChange={handleChange}
               className="w-full rounded-xl border px-4 py-3"
@@ -105,7 +105,7 @@ export default function AuthModal({
           <input
             type="email"
             name="email"
-            placeholder="Email cím"
+            placeholder="Email address"
             value={formData.email}
             onChange={handleChange}
             className="w-full rounded-xl border px-4 py-3"
@@ -114,7 +114,7 @@ export default function AuthModal({
           <input
             type="password"
             name="password"
-            placeholder="Jelszó"
+            placeholder="Password"
             value={formData.password}
             onChange={handleChange}
             className="w-full rounded-xl border px-4 py-3"
@@ -124,7 +124,7 @@ export default function AuthModal({
             <input
               type="password"
               name="confirmPassword"
-              placeholder="Jelszó megerősítése"
+              placeholder="Confirm password"
               value={formData.confirmPassword}
               onChange={handleChange}
               className="w-full rounded-xl border px-4 py-3"
@@ -135,12 +135,12 @@ export default function AuthModal({
             type="submit"
             className="w-full rounded-xl bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700"
           >
-            {isRegister ? "Regisztráció" : "Bejelentkezés"}
+            {isRegister ? "Sign up" : "Log in"}
           </button>
         </form>
 
         <div className="mt-4 text-center text-sm">
-          {isRegister ? "Van már fiókod?" : "Nincs még fiókod?"}{" "}
+          {isRegister ? "Already have an account?" : "Don't have an account yet?"}{" "}
           <button
             onClick={() => {
               setError("");
@@ -148,7 +148,7 @@ export default function AuthModal({
             }}
             className="text-indigo-600 font-semibold"
           >
-            {isRegister ? "Bejelentkezés" : "Regisztráció"}
+            {isRegister ? "Log in" : "Sign up"}
           </button>
         </div>
       </div>

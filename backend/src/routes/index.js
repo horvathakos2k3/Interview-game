@@ -22,7 +22,7 @@ router.use("/pending-questions", pendingQuestionsRoutes);
 router.get("/admin/test", authenticate, requireAdmin, (req, res) => {
   res.json({
     success: true,
-    message: "Admin hozzáférés OK",
+    message: "Admin access OK",
     user: req.user,
   });
 });

@@ -20,7 +20,7 @@ export default function QuizPage({
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 flex items-center justify-center">
-        <div className="text-white text-xl">Kérdések betöltése... ⏳</div>
+        <div className="text-white text-xl">Loading questions... ⏳</div>
       </div>
     );
   }
@@ -34,7 +34,7 @@ export default function QuizPage({
             onClick={onGoHome}
             className="px-6 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg transition-colors"
           >
-            Vissza a főoldalra
+            Back to Home
           </button>
         </div>
       </div>
@@ -45,12 +45,12 @@ export default function QuizPage({
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 flex items-center justify-center">
         <div className="text-white text-center">
-          <div className="text-xl mb-4">Nincsenek kérdések.</div>
+          <div className="text-xl mb-4">No questions.</div>
           <button
             onClick={onGoHome}
             className="px-6 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg transition-colors"
           >
-            Vissza a főoldalra
+            Back to Home
           </button>
         </div>
       </div>

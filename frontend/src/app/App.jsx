@@ -62,7 +62,7 @@ export default function App() {
     try {
       setCurrentUser(JSON.parse(savedUser));
     } catch (error) {
-      console.error("Hibás user adat a localStorage-ben:", error);
+      console.error("Invalid user data in localStorage:", error);
       localStorage.removeItem("currentUser");
       localStorage.removeItem("token");
     }
@@ -80,7 +80,7 @@ export default function App() {
       setCategories(withQuestions);
     } catch (e) {
       console.error(e);
-      setError("Nem sikerült betölteni a kategóriákat. Ellenőrizd hogy a backend fut.");
+      setError("Failed to load categories. Please check if the backend is running.");
       setCategories([]);
     } finally {
       setLoading(false);
@@ -119,7 +119,7 @@ export default function App() {
       const fetchedQuestions = Array.isArray(res?.data?.items) ? res.data.items : [];
 
       if (fetchedQuestions.length === 0) {
-        setError("Nincsenek elérhető kérdések ebben a kategóriában.");
+        setError("No available questions in this category.");
         return;
       }
 
@@ -129,7 +129,7 @@ export default function App() {
       setCurrentView("quiz");
     } catch (e) {
       console.error(e);
-      setError(`Nem sikerült betölteni a kérdéseket a(z) ${category.name} kategóriából.`);
+      setError(`Failed to load questions from the ${category.name} category.`);
     } finally {
       setLoading(false);
     }
@@ -162,7 +162,7 @@ export default function App() {
         setFinalScore(result?.data?.score || 0);
         setFinalPercentage(result?.data?.percentage || 0);
       } catch (e) {
-        console.error("Quiz mentése sikertelen:", e);
+        console.error("Failed to submit quiz:", e);
       }
 
       setCurrentView("results");
@@ -277,10 +277,9 @@ if (currentView === "results") {
                 fullName: data.fullName,
               });
 
-              // Register után NEM lépünk be — az email verify után tud belépni
               setIsAuthModalOpen(false);
               alert(
-                "Sikeres regisztráció! Ellenőrizd az email fiókodat a megerősítéshez, majd jelentkezz be."
+                "Successful registration! Please check your email account for verification, then log in."
               );
             } else {
               const result = await loginUser({
@@ -292,7 +291,7 @@ if (currentView === "results") {
               const user = result?.data?.user;
 
               if (!token || !user) {
-                throw new Error("Hibás válasz a szervertől");
+                throw new Error("Invalid response from the server");
               }
 
               const userData = {
@@ -309,8 +308,8 @@ if (currentView === "results") {
               setIsAuthModalOpen(false);
             }
           } catch (error) {
-            console.error("Auth hiba:", error);
-            alert(error.message || "Hiba történt a bejelentkezés során");
+            console.error("Auth error:", error);
+            alert(error.message || "An error occurred during login");
           }
         }}
       />

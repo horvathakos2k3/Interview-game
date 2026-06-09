@@ -9,7 +9,7 @@ export default function ErrorBanner({ message, onRetry }) {
           onClick={onRetry}
           className="ml-4 px-3 py-1 bg-red-600 hover:bg-red-700 rounded text-sm transition-colors"
         >
-          Újrapróbálás
+          Retry
         </button>
       )}
     </div>
