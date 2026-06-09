@@ -14,10 +14,10 @@ export default function CategoryCard({ category, onClick }) {
         <div className="text-4xl mb-4">{category?.icon || "📘"}</div>
         <h3 className="text-xl font-semibold mb-2">{category?.display_name || category?.name}</h3>
         <p className="text-sm opacity-90 mb-3">
-          {category?.description || "Kattints a kvíz indításához"}
+          {category?.description || "Click to start the quiz"}
         </p>
-        <div className="text-sm font-medium">📊 {category?.question_count ?? 0} kérdés</div>
-        {disabled && <div className="text-xs text-red-200 mt-2">Még nem elérhető</div>}
+        <div className="text-sm font-medium">📊 {category?.question_count ?? 0} questions</div>
+        {disabled && <div className="text-xs text-red-200 mt-2">Not available yet</div>}
       </div>
     </div>
   );

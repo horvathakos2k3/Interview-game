@@ -7,7 +7,7 @@ export const authenticate = (req, res, next) => {
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({
         success: false,
-        message: "Hiányzó vagy hibás authorization header",
+        message: "Missing or invalid authorization header",
       });
     }
 
@@ -25,7 +25,7 @@ export const authenticate = (req, res, next) => {
   } catch (err) {
     return res.status(401).json({
       success: false,
-      message: "Érvénytelen vagy lejárt token",
+      message: "Invalid or expired token",
     });
   }
 };

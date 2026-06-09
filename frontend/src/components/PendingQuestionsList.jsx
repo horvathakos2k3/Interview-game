@@ -27,8 +27,8 @@ export default function PendingQuestionsList() {
       const result = await fetchPendingQuestions();
       setItems(Array.isArray(result?.data?.items) ? result.data.items : []);
     } catch (err) {
-      console.error("Pending lista betöltési hiba:", err);
-      setError(err.message || "Nem sikerült betölteni a listát");
+      console.error("Failed to load pending list:", err);
+      setError(err.message || "Failed to load the list");
       setItems([]);
     } finally {
       setLoading(false);
@@ -61,8 +61,8 @@ export default function PendingQuestionsList() {
         })),
       });
     } catch (err) {
-      console.error("Pending részletek betöltési hiba:", err);
-      setDetailError(err.message || "Nem sikerült betölteni a részleteket");
+      console.error("Failed to load pending details:", err);
+      setDetailError(err.message || "Failed to load the details");
     } finally {
       setDetailLoading(false);
     }
@@ -95,18 +95,18 @@ export default function PendingQuestionsList() {
   };
 
   const validateEditForm = () => {
-    if (!editForm.questionText.trim()) return "A kérdés szövege kötelező";
-    if (!editForm.explanation.trim()) return "A magyarázat kötelező";
+    if (!editForm.questionText.trim()) return "Question text is required";
+    if (!editForm.explanation.trim()) return "Explanation is required";
 
     const emptyIndex = editForm.answers.findIndex(
       (a) => !a.optionText.trim()
     );
     if (emptyIndex !== -1) {
-      return `A ${emptyIndex + 1}. válasz nem lehet üres`;
+      return `Answer ${emptyIndex + 1} cannot be empty`;
     }
 
     const correctCount = editForm.answers.filter((a) => a.isCorrect).length;
-    if (correctCount !== 1) return "Pontosan egy helyes választ kell kijelölni";
+    if (correctCount !== 1) return "Exactly one correct answer must be selected";
 
     return null;
   };
@@ -134,11 +134,10 @@ export default function PendingQuestionsList() {
       };
 
       await updatePendingQuestion(selectedId, payload);
-      // A részletek megmaradnak — csak feedback, hogy mentve
-      alert("Módosítások mentve");
+      alert("Changes saved");
     } catch (err) {
-      console.error("Mentési hiba:", err);
-      setDetailError(err.message || "Nem sikerült menteni");
+      console.error("Failed to save:", err);
+      setDetailError(err.message || "Failed to save");
     } finally {
       setActionLoading(false);
     }
@@ -146,7 +145,7 @@ export default function PendingQuestionsList() {
 
   const handleApprove = async () => {
     const confirmed = window.confirm(
-      "Biztosan elfogadod ezt a kérdést? Bekerül a fő kérdések közé."
+      "Are you sure you want to approve this question? It will be added to the main questions."
     );
     if (!confirmed) return;
 
@@ -155,12 +154,12 @@ export default function PendingQuestionsList() {
 
     try {
       await approvePendingQuestion(selectedId);
-      alert("A kérdés elfogadva és bekerült a kérdések közé.");
+      alert("The question has been approved and added to the main questions.");
       setItems((prev) => prev.filter((item) => item.id !== selectedId));
       handleBackToList();
     } catch (err) {
-      console.error("Approve hiba:", err);
-      setDetailError(err.message || "Nem sikerült elfogadni");
+      console.error("Approve error:", err);
+      setDetailError(err.message || "Failed to approve");
     } finally {
       setActionLoading(false);
     }
@@ -168,18 +167,18 @@ export default function PendingQuestionsList() {
 
   const handleReject = async () => {
     const reason = window.prompt(
-      "Add meg az elutasítás okát (a usernek küldjük el):"
+      "Enter the reason for rejection (it will be sent to the user):"
     );
-    if (reason === null) return; // user mégse-t nyomott
+    if (reason === null) return; 
 
     const trimmed = reason.trim();
     if (!trimmed) {
-      alert("Az elutasítás okát meg kell adni.");
+      alert("You must provide a reason for rejection.");
       return;
     }
 
     const confirmed = window.confirm(
-      "Biztosan elutasítod ezt a kérdést? Törlődik a rendszerből."
+      "Are you sure you want to reject this question? It will be removed from the system."
     );
     if (!confirmed) return;
 
@@ -188,20 +187,19 @@ export default function PendingQuestionsList() {
 
     try {
       await rejectPendingQuestion(selectedId, trimmed);
-      alert("A kérdés elutasítva.");
+      alert("The question has been rejected.");
       setItems((prev) => prev.filter((item) => item.id !== selectedId));
       handleBackToList();
     } catch (err) {
-      console.error("Reject hiba:", err);
-      setDetailError(err.message || "Nem sikerült elutasítani");
+      console.error("Reject error:", err);
+      setDetailError(err.message || "Failed to reject");
     } finally {
       setActionLoading(false);
     }
   };
 
-  // ─── Loading / error fejléc ───
   if (loading) {
-    return <p className="text-slate-600">Várakozó kérdések betöltése...</p>;
+    return <p className="text-slate-600">Loading pending questions...</p>;
   }
 
   if (error) {
@@ -212,7 +210,6 @@ export default function PendingQuestionsList() {
     );
   }
 
-  // ─── Részlet nézet ───
   if (selectedId) {
     return (
       <div>
@@ -220,10 +217,10 @@ export default function PendingQuestionsList() {
           onClick={handleBackToList}
           className="mb-4 rounded-lg bg-slate-700 px-4 py-2 text-sm text-white hover:bg-slate-800"
         >
-          ← Vissza a listához
+          ← Back to the list
         </button>
 
-        {detailLoading && <p className="text-slate-600">Betöltés...</p>}
+        {detailLoading && <p className="text-slate-600">Loading...</p>}
 
         {detailError && (
           <div className="mb-4 rounded-xl bg-red-100 px-4 py-3 text-red-700">
@@ -235,22 +232,22 @@ export default function PendingQuestionsList() {
           <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <div className="rounded-lg bg-white p-3 text-sm text-slate-600">
               <div>
-                <strong>Beküldte:</strong> {selectedDetail.submitter_username}{" "}
+                <strong>Submitted by:</strong> {selectedDetail.submitter_username}{" "}
                 ({selectedDetail.submitter_email})
               </div>
               <div>
-                <strong>Kategória:</strong>{" "}
+                <strong>Category:</strong>{" "}
                 {selectedDetail.category_display_name}
               </div>
               <div>
-                <strong>Beküldve:</strong>{" "}
+                <strong>Submitted at:</strong>{" "}
                 {new Date(selectedDetail.submitted_at).toLocaleString("hu-HU")}
               </div>
             </div>
 
             <div>
               <label className="mb-1 block text-sm font-semibold text-slate-700">
-                Kérdés szövege
+                Question text
               </label>
               <textarea
                 value={editForm.questionText}
@@ -267,7 +264,7 @@ export default function PendingQuestionsList() {
 
             <div>
               <label className="mb-1 block text-sm font-semibold text-slate-700">
-                Nehézségi szint
+                Difficulty Level
               </label>
               <select
                 value={editForm.difficultyLevel}
@@ -279,17 +276,17 @@ export default function PendingQuestionsList() {
                 }
                 className="w-full rounded-xl border border-slate-300 px-4 py-3"
               >
-                <option value={1}>1 - Könnyű</option>
-                <option value={2}>2 - Közepes</option>
-                <option value={3}>3 - Nehéz</option>
+                <option value={1}>1 - Easy</option>
+                <option value={2}>2 - Medium</option>
+                <option value={3}>3 - Hard</option>
                 <option value={4}>4 - Expert</option>
-                <option value={5}>5 - Extrém</option>
+                <option value={5}>5 - Extreme</option>
               </select>
             </div>
 
             <div>
               <label className="mb-1 block text-sm font-semibold text-slate-700">
-                Válaszlehetőségek
+                Answer Options
               </label>
               <div className="space-y-2">
                 {editForm.answers.map((answer, index) => (
@@ -316,7 +313,7 @@ export default function PendingQuestionsList() {
 
             <div>
               <label className="mb-1 block text-sm font-semibold text-slate-700">
-                Magyarázat
+                Explanation
               </label>
               <textarea
                 value={editForm.explanation}
@@ -337,21 +334,21 @@ export default function PendingQuestionsList() {
                 disabled={actionLoading}
                 className="rounded-xl bg-slate-700 px-5 py-3 font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
               >
-                💾 Módosítások mentése
+                💾 Save Changes
               </button>
               <button
                 onClick={handleApprove}
                 disabled={actionLoading}
                 className="rounded-xl bg-green-600 px-5 py-3 font-semibold text-white hover:bg-green-700 disabled:opacity-50"
               >
-                ✅ Elfogadás
+                ✅ Approve
               </button>
               <button
                 onClick={handleReject}
                 disabled={actionLoading}
                 className="rounded-xl bg-red-600 px-5 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
               >
-                ❌ Elutasítás
+                ❌ Reject
               </button>
             </div>
           </div>
@@ -360,11 +357,10 @@ export default function PendingQuestionsList() {
     );
   }
 
-  // ─── Lista nézet ───
   if (items.length === 0) {
     return (
       <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-slate-600">
-        Jelenleg nincs várakozó javaslat.
+        No pending suggestions.
       </div>
     );
   }
@@ -378,11 +374,11 @@ export default function PendingQuestionsList() {
         >
           <div className="mb-2 flex flex-wrap items-center gap-3 text-sm text-slate-500">
             <span className="font-medium text-indigo-600">#{index + 1}</span>
-            <span>Nehézség: {item.difficulty_level}</span>
+            <span>Difficulty: {item.difficulty_level}</span>
             <span>•</span>
             <span>{item.category_display_name}</span>
             <span>•</span>
-            <span>Beküldte: {item.submitter_username}</span>
+            <span>Submitted by: {item.submitter_username}</span>
           </div>
           <h3 className="mb-3 text-lg font-semibold text-slate-800">
             {item.question_text}
@@ -391,7 +387,7 @@ export default function PendingQuestionsList() {
             onClick={() => handleOpenDetail(item.id)}
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
           >
-            Megnyitás
+            Open
           </button>
         </div>
       ))}

@@ -53,9 +53,9 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
 
         setQuestions(items);
       } catch (error) {
-        console.error("Kérdések betöltése sikertelen:", error);
+        console.error("Failed to load questions:", error);
         setQuestions([]);
-        setQuestionsError("Nem sikerült betölteni a kérdéseket.");
+        setQuestionsError("Failed to load questions.");
       } finally {
         setLoadingQuestions(false);
       }
@@ -82,15 +82,15 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
   };
 
   const handleDeleteQuestion = async (questionId) => {
-    const confirmed = window.confirm("Biztosan törölni szeretnéd ezt a kérdést?");
+    const confirmed = window.confirm("Are you sure you want to delete this question?");
     if (!confirmed) return;
 
     try {
       await deleteQuestionById(questionId);
       setQuestions((prev) => prev.filter((question) => question.id !== questionId));
     } catch (error) {
-      console.error("Kérdés törlése sikertelen:", error);
-      alert(error.message || "Nem sikerült törölni a kérdést.");
+      console.error("Failed to delete question:", error);
+      alert(error.message || "Failed to delete the question.");
     }
   };
 
@@ -126,8 +126,8 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
 
       setEditingQuestionId(null);
     } catch (error) {
-      console.error("Kérdés mentése sikertelen:", error);
-      alert(error.message || "Nem sikerült menteni a kérdést.");
+      console.error("Failed to save question:", error);
+      alert(error.message || "Failed to save the question.");
     }
   };
 
@@ -136,12 +136,12 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
       setNewQuestionError("");
 
       if (!newQuestionForm.questionText.trim()) {
-        setNewQuestionError("A kérdés szövege kötelező.");
+        setNewQuestionError("Question text is required.");
         return;
       }
 
       if (!newQuestionForm.explanation.trim()) {
-        setNewQuestionError("A magyarázat megadása kötelező.");
+        setNewQuestionError("Explanation is required.");
         return;
       }
 
@@ -150,7 +150,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
       );
 
       if (hasEmptyAnswer) {
-        setNewQuestionError("Minden válaszmezőt ki kell tölteni.");
+        setNewQuestionError("All answer fields must be filled out.");
         return;
       }
 
@@ -189,8 +189,8 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
         ],
       });
     } catch (error) {
-      console.error("Új kérdés létrehozása sikertelen:", error);
-      setNewQuestionError(error.message || "Nem sikerült létrehozni a kérdést.");
+      console.error("Failed to create question:", error);
+      setNewQuestionError(error.message || "Failed to create the question.");
     }
   };
 
@@ -200,22 +200,22 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
         <div className="mb-8 flex items-center justify-between">
           <div>
             <h1 className="text-4xl font-bold text-slate-800">Admin Panel</h1>
-            <p className="mt-2 text-slate-600">Kérdések és válaszok kezelése</p>
+            <p className="mt-2 text-slate-600">Manage questions and answers</p>
           </div>
 
           <button
             onClick={onBack}
             className="rounded-xl bg-slate-700 px-4 py-2 text-white hover:bg-slate-800"
           >
-            ← Vissza
+            ← Back
           </button>
         </div>
 
         <div className="rounded-2xl bg-white p-6 shadow-md">
           <p className="text-slate-700">
-            Bejelentkezve mint:{" "}
+            Logged in as:{" "}
             <span className="font-semibold">
-              {currentUser?.fullName || "Ismeretlen felhasználó"}
+              {currentUser?.fullName || "Unknown user"}
             </span>
           </p>
 
@@ -228,7 +228,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                   : "text-slate-500 hover:text-slate-700"
               }`}
             >
-              Kérdések
+              Questions
             </button>
             <button
               onClick={() => setActiveTab("pending")}
@@ -238,7 +238,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                   : "text-slate-500 hover:text-slate-700"
               }`}
             >
-              Várakozó javaslatok
+              Pending Suggestions
             </button>
           </div>
 
@@ -246,7 +246,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
             <>
               <div className="mt-6">
                 <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Kategória kiválasztása
+                  Category Selection
                 </label>
 
                 <select
@@ -254,7 +254,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-800 outline-none focus:border-indigo-500"
                 >
-                  <option value="">-- Válassz kategóriát --</option>
+                  <option value="">-- Select a category --</option>
                   {categories.map((category) => (
                     <option key={category.name} value={category.name}>
                       {category.display_name}
@@ -266,13 +266,13 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
               {selectedCategory && (
                 <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5">
                   <h2 className="mb-4 text-xl font-semibold text-slate-800">
-                    Új kérdés hozzáadása
+                    Add New Question
                   </h2>
 
                   <div className="space-y-4">
                     <input
                       type="text"
-                      placeholder="Kérdés szövege"
+                      placeholder="Question text"
                       value={newQuestionForm.questionText}
                       onChange={(e) =>
                         setNewQuestionForm((prev) => ({
@@ -284,7 +284,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                     />
 
                     <textarea
-                      placeholder="Magyarázat"
+                      placeholder="Explanation"
                       value={newQuestionForm.explanation}
                       onChange={(e) =>
                         setNewQuestionForm((prev) => ({
@@ -306,11 +306,11 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                       }
                       className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800"
                     >
-                      <option value={1}>Nehézség: 1</option>
-                      <option value={2}>Nehézség: 2</option>
-                      <option value={3}>Nehézség: 3</option>
-                      <option value={4}>Nehézség: 4</option>
-                      <option value={5}>Nehézség: 5</option>
+                      <option value={1}>Difficulty: 1</option>
+                      <option value={2}>Difficulty: 2</option>
+                      <option value={3}>Difficulty: 3</option>
+                      <option value={4}>Difficulty: 4</option>
+                      <option value={5}>Difficulty: 5</option>
                     </select>
 
                     <div className="space-y-3">
@@ -332,7 +332,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                           />
                           <input
                             type="text"
-                            placeholder={`Válasz ${index + 1}`}
+                            placeholder={`Answer ${index + 1}`}
                             value={answer.optionText}
                             onChange={(e) =>
                               setNewQuestionForm((prev) => ({
@@ -355,7 +355,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                       onClick={handleCreateQuestion}
                       className="rounded-xl bg-green-600 px-5 py-3 text-white hover:bg-green-700"
                     >
-                      Új kérdés mentése
+                      Save New Question
                     </button>
 
                     {newQuestionError && (
@@ -369,11 +369,11 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
 
               <div className="mt-8">
                 <h2 className="mb-4 text-xl font-semibold text-slate-800">
-                  Kérdések a kiválasztott kategóriában
+                  Questions in the Selected Category
                 </h2>
 
                 {loadingQuestions && (
-                  <p className="text-slate-600">Kérdések betöltése...</p>
+                  <p className="text-slate-600">Loading questions...</p>
                 )}
 
                 {questionsError && (
@@ -387,7 +387,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                   selectedCategory &&
                   questions.length === 0 && (
                     <p className="text-slate-600">
-                      Ebben a kategóriában nincs elérhető kérdés.
+                      There are no available questions in this category.
                     </p>
                   )}
 
@@ -415,15 +415,15 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                                 }
                                 className="rounded-lg border border-slate-300 px-2 py-1 text-sm text-slate-700"
                               >
-                                <option value={1}>Nehézség: 1</option>
-                                <option value={2}>Nehézség: 2</option>
-                                <option value={3}>Nehézség: 3</option>
-                                <option value={4}>Nehézség: 4</option>
-                                <option value={5}>Nehézség: 5</option>
+                                <option value={1}>Difficulty: 1</option>
+                                <option value={2}>Difficulty: 2</option>
+                                <option value={3}>Difficulty: 3</option>
+                                <option value={4}>Difficulty: 4</option>
+                                <option value={5}>Difficulty: 5</option>
                               </select>
                             ) : (
                               <span className="text-sm text-slate-500">
-                                Nehézség: {question.difficulty_level}
+                                Difficulty: {question.difficulty_level}
                               </span>
                             )}
                           </div>
@@ -436,7 +436,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                                   onClick={() => handleSaveQuestion(question.id)}
                                   className="rounded-lg bg-green-600 px-3 py-1 text-sm text-white hover:bg-green-700"
                                 >
-                                  Mentés
+                                  Save
                                 </button>
 
                                 <button
@@ -444,7 +444,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                                   onClick={() => setEditingQuestionId(null)}
                                   className="rounded-lg bg-slate-500 px-3 py-1 text-sm text-white hover:bg-slate-600"
                                 >
-                                  Mégse
+                                  Cancel
                                 </button>
                               </>
                             ) : (
@@ -453,7 +453,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                                 onClick={() => handleStartEdit(question)}
                                 className="rounded-lg bg-indigo-600 px-3 py-1 text-sm text-white hover:bg-indigo-700"
                               >
-                                Szerkesztés
+                                Edit
                               </button>
                             )}
 
@@ -462,7 +462,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                               onClick={() => handleDeleteQuestion(question.id)}
                               className="rounded-lg bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700"
                             >
-                              Törlés
+                              Delete
                             </button>
                           </div>
                         </div>
@@ -507,7 +507,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                           question.answers.length > 0 && (
                             <div className="mt-4">
                               <p className="mb-2 text-sm font-semibold text-slate-700">
-                                Válaszlehetőségek:
+                                Answer Options:
                               </p>
 
                               <div className="space-y-2">
@@ -570,7 +570,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                                         {answer.option_text}
                                         {answer.is_correct && (
                                           <span className="ml-2 font-semibold">
-                                            (helyes)
+                                            (correct)
                                           </span>
                                         )}
                                       </>
@@ -591,7 +591,7 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
           {activeTab === "pending" && (
             <div className="mt-6">
               <h2 className="mb-4 text-xl font-semibold text-slate-800">
-                Várakozó javaslatok
+                Pending Suggestions
               </h2>
               <PendingQuestionsList />
             </div>

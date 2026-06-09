@@ -63,20 +63,20 @@ export default function SuggestQuestionModal({
   };
 
   const validate = () => {
-    if (!formData.categoryId) return "Válassz kategóriát";
-    if (!formData.questionText.trim()) return "A kérdés szövege kötelező";
-    if (!formData.explanation.trim()) return "A magyarázat kötelező";
+    if (!formData.categoryId) return "Select a category";
+    if (!formData.questionText.trim()) return "Question text is required";
+    if (!formData.explanation.trim()) return "Explanation is required";
 
     const emptyAnswerIndex = formData.answers.findIndex(
       (a) => !a.optionText.trim()
     );
     if (emptyAnswerIndex !== -1) {
-      return `A ${emptyAnswerIndex + 1}. válasz nem lehet üres`;
+      return `Answer ${emptyAnswerIndex + 1} cannot be empty`;
     }
 
     const correctCount = formData.answers.filter((a) => a.isCorrect).length;
     if (correctCount !== 1) {
-      return "Pontosan egy helyes választ kell kijelölni";
+      return "Exactly one correct answer must be selected";
     }
 
     return null;
@@ -110,8 +110,8 @@ export default function SuggestQuestionModal({
       await suggestQuestion(payload);
       setIsSuccess(true);
     } catch (err) {
-      console.error("Javaslat beküldési hiba:", err);
-      setError(err.message || "Hiba történt a beküldés során");
+      console.error("Failed to submit suggestion:", err);
+      setError(err.message || "An error occurred while submitting the suggestion");
     } finally {
       setIsSubmitting(false);
     }
@@ -125,17 +125,16 @@ export default function SuggestQuestionModal({
           <div className="text-center">
             <div className="mb-4 text-5xl">✅</div>
             <h2 className="mb-2 text-2xl font-bold text-slate-800">
-              Köszönjük a javaslatod!
+              Thank you for your suggestion!
             </h2>
             <p className="mb-6 text-slate-600">
-              Az admin meg fogja nézni, és értesítést kapsz az elfogadásról
-              vagy elutasításról.
+              The admin will review it, and you will be notified about the decision.
             </p>
             <button
               onClick={resetAndClose}
               className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700"
             >
-              Bezárás
+              Close
             </button>
           </div>
         </div>
@@ -149,7 +148,7 @@ export default function SuggestQuestionModal({
       <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold text-slate-800">
-            Új kérdés javaslása
+            Suggest a New Question
           </h2>
           <button
             onClick={resetAndClose}
@@ -168,7 +167,7 @@ export default function SuggestQuestionModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-semibold text-slate-700">
-              Kategória
+              Category
             </label>
             <select
               name="categoryId"
@@ -176,7 +175,7 @@ export default function SuggestQuestionModal({
               onChange={handleChange}
               className="w-full rounded-xl border px-4 py-3"
             >
-              <option value="">-- Válassz kategóriát --</option>
+              <option value="">-- Select a category --</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.display_name || cat.name}
@@ -187,7 +186,7 @@ export default function SuggestQuestionModal({
 
           <div>
             <label className="mb-1 block text-sm font-semibold text-slate-700">
-              Kérdés szövege
+              Question Text
             </label>
             <textarea
               name="questionText"
@@ -195,13 +194,13 @@ export default function SuggestQuestionModal({
               onChange={handleChange}
               rows={3}
               className="w-full rounded-xl border px-4 py-3"
-              placeholder="Pl. Mi a polimorfizmus az OOP-ben?"
+              placeholder="E.g., What is polymorphism in OOP?"
             />
           </div>
 
           <div>
             <label className="mb-1 block text-sm font-semibold text-slate-700">
-              Nehézségi szint
+              Difficulty Level
             </label>
             <select
               name="difficultyLevel"
@@ -209,17 +208,17 @@ export default function SuggestQuestionModal({
               onChange={handleChange}
               className="w-full rounded-xl border px-4 py-3"
             >
-              <option value={1}>1 - Könnyű</option>
-              <option value={2}>2 - Közepes</option>
-              <option value={3}>3 - Nehéz</option>
+              <option value={1}>1 - Easy</option>
+              <option value={2}>2 - Medium</option>
+              <option value={3}>3 - Hard</option>
               <option value={4}>4 - Expert</option>
-              <option value={5}>5 - Extrém</option>
+              <option value={5}>5 - Extreme</option>
             </select>
           </div>
 
           <div>
             <label className="mb-1 block text-sm font-semibold text-slate-700">
-              Válaszlehetőségek (jelöld meg a helyes választ)
+              Answer Options (mark the correct answer)
             </label>
             <div className="space-y-2">
               {formData.answers.map((answer, index) => (
@@ -237,7 +236,7 @@ export default function SuggestQuestionModal({
                     onChange={(e) =>
                       handleAnswerTextChange(index, e.target.value)
                     }
-                    placeholder={`${index + 1}. válasz`}
+                    placeholder={`${index + 1}. answer`}
                     className="flex-1 rounded-xl border px-4 py-2"
                   />
                 </div>
@@ -247,7 +246,7 @@ export default function SuggestQuestionModal({
 
           <div>
             <label className="mb-1 block text-sm font-semibold text-slate-700">
-              Magyarázat
+              Explanation
             </label>
             <textarea
               name="explanation"
@@ -255,7 +254,7 @@ export default function SuggestQuestionModal({
               onChange={handleChange}
               rows={3}
               className="w-full rounded-xl border px-4 py-3"
-              placeholder="Miért ez a helyes válasz? Miért nem a többi?"
+              placeholder="Why is this the correct answer? Why not the others?"
             />
           </div>
 
@@ -266,14 +265,14 @@ export default function SuggestQuestionModal({
               className="flex-1 rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50"
               disabled={isSubmitting}
             >
-              Mégse
+              Cancel
             </button>
             <button
               type="submit"
               className="flex-1 rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Küldés..." : "Beküldés"}
+              {isSubmitting ? "Submitting..." : "Submit"}
             </button>
           </div>
         </form>

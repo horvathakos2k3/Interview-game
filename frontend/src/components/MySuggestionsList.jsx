@@ -4,14 +4,13 @@ import {
   withdrawMyPendingQuestion,
 } from "../services/pendingQuestionsApi.js";
 
-// Egyszerű relatív idő formattáló (pl. "2 napja", "3 órája")
 function formatRelative(dateString) {
   if (!dateString) return "";
   const date = new Date(dateString);
   const now = new Date();
   const diffSeconds = Math.floor((date - now) / 1000);
 
-  const rtf = new Intl.RelativeTimeFormat("hu", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
   const ranges = [
     { unit: "year", seconds: 365 * 24 * 60 * 60 },
@@ -32,15 +31,15 @@ function formatRelative(dateString) {
 
 const STATUS_BADGE = {
   pending: {
-    label: "⏳ Várakozó",
+    label: "⏳ Pending",
     className: "bg-amber-100 text-amber-800 border border-amber-300",
   },
   approved: {
-    label: "✅ Elfogadva",
+    label: "✅ Approved",
     className: "bg-green-100 text-green-800 border border-green-300",
   },
   rejected: {
-    label: "❌ Elutasítva",
+    label: "❌ Rejected",
     className: "bg-red-100 text-red-800 border border-red-300",
   },
 };
@@ -58,8 +57,8 @@ export default function MySuggestionsList() {
       const result = await fetchMyPendingQuestions();
       setItems(Array.isArray(result?.data?.items) ? result.data.items : []);
     } catch (err) {
-      console.error("Saját javaslatok betöltése sikertelen:", err);
-      setError(err.message || "Nem sikerült betölteni a javaslatokat");
+      console.error("Failed to load my suggestions:", err);
+      setError(err.message || "Failed to load my suggestions");
       setItems([]);
     } finally {
       setLoading(false);
@@ -72,7 +71,7 @@ export default function MySuggestionsList() {
 
   const handleWithdraw = async (id) => {
     const confirmed = window.confirm(
-      "Biztosan visszavonod ezt a javaslatot? Ez nem visszavonható."
+      "Are you sure you want to withdraw this suggestion? This cannot be undone."
     );
     if (!confirmed) return;
 
@@ -81,15 +80,15 @@ export default function MySuggestionsList() {
       await withdrawMyPendingQuestion(id);
       setItems((prev) => prev.filter((item) => item.id !== id));
     } catch (err) {
-      console.error("Visszavonás sikertelen:", err);
-      alert(err.message || "Nem sikerült visszavonni a javaslatot");
+      console.error("Failed to withdraw suggestion:", err);
+      alert(err.message || "Failed to withdraw the suggestion");
     } finally {
       setWithdrawingId(null);
     }
   };
 
   if (loading) {
-    return <p className="text-slate-600">Javaslatok betöltése...</p>;
+    return <p className="text-slate-600">Loading suggestions...</p>;
   }
 
   if (error) {
@@ -103,7 +102,7 @@ export default function MySuggestionsList() {
   if (items.length === 0) {
     return (
       <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-slate-600">
-        Még nem küldtél be javaslatot. Egy kvíz végén megteheted!
+        You haven't submitted any suggestions yet. You can do so after completing a quiz!
       </div>
     );
   }
@@ -130,7 +129,7 @@ export default function MySuggestionsList() {
               </span>
               <span className="text-sm text-slate-400">•</span>
               <span className="text-sm text-slate-500">
-                Beküldve {formatRelative(item.submitted_at)}
+                Submitted {formatRelative(item.submitted_at)}
               </span>
             </div>
 
@@ -140,13 +139,13 @@ export default function MySuggestionsList() {
 
             {item.status === "rejected" && item.rejection_reason && (
               <div className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-                <strong>Indoklás:</strong> {item.rejection_reason}
+                <strong>Reason:</strong> {item.rejection_reason}
               </div>
             )}
 
             {item.status === "approved" && (
               <div className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
-                Köszönjük a hozzájárulást! A kérdés bekerült a kérdések közé.
+                Thank you for your contribution! The question has been added to the list.
               </div>
             )}
 
@@ -157,7 +156,7 @@ export default function MySuggestionsList() {
                   disabled={isWithdrawing}
                   className="rounded-lg bg-slate-700 px-3 py-1 text-sm text-white hover:bg-slate-800 disabled:opacity-50"
                 >
-                  {isWithdrawing ? "Visszavonás..." : "Visszavonás"}
+                  {isWithdrawing ? "Withdrawing..." : "Withdraw"}
                 </button>
               </div>
             )}

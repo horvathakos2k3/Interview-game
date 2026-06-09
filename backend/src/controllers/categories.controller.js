@@ -27,7 +27,7 @@ export const getQuestionsByCategory = async (req, res, next) => {
         const random = String(req.query.random ?? "true") === "true";
 
         if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
-          return errorResponse(res, "A limit értékének 1 és 50 közötti egész számnak kell lennie", 400);
+          return errorResponse(res, "The limit must be an integer between 1 and 50", 400);
         }
 
     const rows = await questionsRepo.getQuestionsByCategoryName({
@@ -61,11 +61,11 @@ export const getLeaderboardByCategory = async (req, res, next) => {
 
     if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
   return errorResponse(
-    res,
-    "A limit értékének 1 és 50 közötti egész számnak kell lennie",
-    400
-  );
-}
+        res,
+        "The limit must be an integer between 1 and 50",
+        400
+      );
+    }
 
     const rows = await quizSessionsRepo.getLeaderboardByCategoryName({
       categoryName,
