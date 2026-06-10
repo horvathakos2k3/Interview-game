@@ -66,3 +66,48 @@ export async function explainQuestion(payload) {
     }
   }
 }
+
+// System instruction that defines the chatbot's role
+const CHAT_SYSTEM_PROMPT = `You are a friendly and knowledgeable tutor helping
+students prepare for IT job interviews. Answer questions about programming,
+algorithms, databases, web development, system design, and related CS topics.
+Keep answers clear and concise. If a question is unrelated to IT or interview
+preparation, politely steer the conversation back to those topics.`;
+
+// Multi-turn chat. `history` is an array of { role, text }, where role is
+// "user" or "model". Returns the assistant's reply text.
+export async function chat(history) {
+  const ai = getClient();
+  if (!ai) {
+    const err = new Error("AI service is not configured");
+    err.code = "AI_NOT_CONFIGURED";
+    throw err;
+  }
+
+  // Convert our simple {role, text} list into the SDK's expected shape
+  const contents = history.map((m) => ({
+    role: m.role,
+    parts: [{ text: m.text }],
+  }));
+
+  const maxAttempts = 3;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await ai.models.generateContent({
+        model: MODEL,
+        contents,
+        config: {
+          systemInstruction: CHAT_SYSTEM_PROMPT,
+        },
+      });
+      return response.text;
+    } catch (err) {
+      const isOverloaded = err?.status === 503;
+      const isLastAttempt = attempt === maxAttempts;
+      if (!isOverloaded || isLastAttempt) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+    }
+  }
+}

@@ -2,7 +2,7 @@ import React from "react";
 import CategoryCard from "../components/CategoryCard.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import FeedbackSection from "../components/FeedbackSection.jsx";
-
+import ChatWidget from "../components/ChatWidget.jsx";
 export default function HomePage({
   loading,
   error,
@@ -82,6 +82,7 @@ export default function HomePage({
           </p>
         </div>
       </div>
+      <ChatWidget currentUser={currentUser} onOpenAuth={onOpenAuth} />
     </div>
   );
 }
