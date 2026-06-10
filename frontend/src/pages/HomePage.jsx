@@ -1,6 +1,7 @@
 import React from "react";
 import CategoryCard from "../components/CategoryCard.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
+import FeedbackSection from "../components/FeedbackSection.jsx";
 
 export default function HomePage({
   loading,
@@ -74,6 +75,7 @@ export default function HomePage({
           </div>
         )}
 
+        <FeedbackSection currentUser={currentUser} onOpenAuth={onOpenAuth} />
         <div className="text-center mt-14">
           <p className="text-gray-300 text-base md:text-lg">
             💡 Choose a category and test your knowledge!
