@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { fetchFeedback } from "../services/feedbackApi.js";
+import { fetchFeedback, voteFeedback } from "../services/feedbackApi.js";
 import FeedbackModal from "./FeedbackModal.jsx";
 
 const TYPE_BADGE = {
@@ -52,6 +52,34 @@ export default function FeedbackSection({ currentUser, onOpenAuth }) {
       setIsModalOpen(true);
     } else if (onOpenAuth) {
       onOpenAuth();
+    }
+  };
+
+  const handleVote = async (item) => {
+    if (!currentUser) {
+      if (onOpenAuth) onOpenAuth();
+      return;
+    }
+
+    // Optimistic update: change the UI immediately, before the server answers
+    setItems((prev) =>
+      prev.map((f) =>
+        f.id === item.id
+          ? {
+              ...f,
+              has_voted: !f.has_voted,
+              vote_count: f.vote_count + (f.has_voted ? -1 : 1),
+            }
+          : f
+      )
+    );
+
+    try {
+      await voteFeedback(item.id);
+    } catch (err) {
+      console.error("Failed to vote:", err);
+      // Roll back on failure by reloading the real state from the server
+      load();
     }
   };
 
@@ -110,6 +138,16 @@ export default function FeedbackSection({ currentUser, onOpenAuth }) {
                     {item.updated_at ? " (edited)" : ""}
                   </span>
                 </div>
+                <button
+                  onClick={() => handleVote(item)}
+                  className={`mt-3 flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold transition ${
+                    item.has_voted
+                      ? "bg-blue-600 text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  👍 {item.vote_count}
+                </button>
               </div>
             );
           })}

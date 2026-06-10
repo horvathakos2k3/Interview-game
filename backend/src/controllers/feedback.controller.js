@@ -3,6 +3,7 @@ import {
   listFeedback,
   updateFeedback,
   deleteFeedback,
+  toggleVote,
 } from "../repositories/feedback.repo.js";
 import { successResponse, errorResponse } from "../utils/response.js";
 
@@ -49,10 +50,10 @@ export const submitFeedback = async (req, res) => {
   }
 };
 
-// GET /feedback — public list for the home page
+// GET /feedback — public list; if logged in, marks which ones the user voted for
 export const getFeedback = async (req, res) => {
   try {
-    const items = await listFeedback();
+    const items = await listFeedback(req.user?.id || null);
     return successResponse(res, items);
   } catch (err) {
     console.error("Failed to load feedback:", err);
@@ -103,5 +104,21 @@ export const removeFeedback = async (req, res) => {
   } catch (err) {
     console.error("Failed to delete feedback:", err);
     return errorResponse(res, "Failed to delete feedback");
+  }
+};
+
+// POST /feedback/:id/vote — toggle the current user's vote on a feedback
+export const voteFeedback = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await toggleVote(id, req.user.id);
+    return successResponse(
+      res,
+      result,
+      result.voted ? "Vote added" : "Vote removed"
+    );
+  } catch (err) {
+    console.error("Failed to toggle vote:", err);
+    return errorResponse(res, "Failed to register vote");
   }
 };

@@ -12,3 +12,6 @@ export const updateFeedback = (id, payload) =>
 
 // Admin: delete a feedback
 export const deleteFeedback = (id) => apiDelete(`/feedback/${id}`);
+
+// Toggle the current user's vote on a feedback
+export const voteFeedback = (id) => apiPost(`/feedback/${id}/vote`, {});

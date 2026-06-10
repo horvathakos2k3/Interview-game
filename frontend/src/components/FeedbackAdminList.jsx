@@ -214,6 +214,9 @@ export default function FeedbackAdminList() {
                   {item.updated_at ? " (edited)" : ""}
                 </span>
               </div>
+                <p className="mb-3 text-sm font-semibold text-slate-600">
+                👍 {item.vote_count} {item.vote_count === 1 ? "vote" : "votes"}
+              </p>
 
               <div className="flex gap-2">
                 <button
