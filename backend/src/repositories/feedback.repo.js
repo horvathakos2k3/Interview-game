@@ -109,3 +109,68 @@ export const toggleVote = async (feedbackId, userId) => {
     client.release();
   }
 };
+
+// ─── Comments ───
+
+// List all comments for a feedback, oldest first, with author name
+export const listComments = async (feedbackId) => {
+  const result = await pool.query(
+    `
+    SELECT
+      c.id,
+      c.feedback_id,
+      c.message,
+      c.created_at,
+      c.user_id,
+      u.username AS author_name
+    FROM feedback_comments c
+    JOIN users u ON u.id = c.user_id
+    WHERE c.feedback_id = $1
+    ORDER BY c.created_at ASC
+    `,
+    [feedbackId]
+  );
+
+  return result.rows;
+};
+
+// Add a comment, returning it with the author name already joined in
+export const createComment = async ({ feedbackId, userId, message }) => {
+  const inserted = await pool.query(
+    `
+    INSERT INTO feedback_comments (feedback_id, user_id, message)
+    VALUES ($1, $2, $3)
+    RETURNING id, feedback_id, message, created_at, user_id
+    `,
+    [feedbackId, userId, message]
+  );
+
+  const row = inserted.rows[0];
+
+  const author = await pool.query(
+    `SELECT username FROM users WHERE id = $1`,
+    [userId]
+  );
+
+  return { ...row, author_name: author.rows[0]?.username || null };
+};
+
+// Fetch a single comment (used to check ownership before deleting)
+export const getCommentById = async (commentId) => {
+  const result = await pool.query(
+    `SELECT id, user_id FROM feedback_comments WHERE id = $1`,
+    [commentId]
+  );
+
+  return result.rows[0] || null;
+};
+
+// Delete a comment by id. Returns true if a row was removed.
+export const deleteComment = async (commentId) => {
+  const result = await pool.query(
+    `DELETE FROM feedback_comments WHERE id = $1`,
+    [commentId]
+  );
+
+  return result.rowCount > 0;
+};

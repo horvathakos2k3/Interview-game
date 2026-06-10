@@ -15,3 +15,13 @@ export const deleteFeedback = (id) => apiDelete(`/feedback/${id}`);
 
 // Toggle the current user's vote on a feedback
 export const voteFeedback = (id) => apiPost(`/feedback/${id}/vote`, {});
+
+// Comments
+export const fetchComments = (feedbackId) =>
+  apiGet(`/feedback/${feedbackId}/comments`);
+
+export const addComment = (feedbackId, message) =>
+  apiPost(`/feedback/${feedbackId}/comments`, { message });
+
+export const deleteComment = (commentId) =>
+  apiDelete(`/feedback/comments/${commentId}`);

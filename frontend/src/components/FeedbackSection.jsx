@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { fetchFeedback, voteFeedback } from "../services/feedbackApi.js";
 import FeedbackModal from "./FeedbackModal.jsx";
-
+import FeedbackComments from "./FeedbackComments.jsx";
 const TYPE_BADGE = {
   bug: { label: "🐞 Bug", className: "bg-red-100 text-red-700" },
   idea: { label: "💡 Idea", className: "bg-blue-100 text-blue-700" },
@@ -28,6 +28,8 @@ export default function FeedbackSection({ currentUser, onOpenAuth }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [openComments, setOpenComments] = useState(null);
+
 
   const load = async () => {
     setLoading(true);
@@ -82,6 +84,11 @@ export default function FeedbackSection({ currentUser, onOpenAuth }) {
       load();
     }
   };
+
+  const toggleComments = (id) => {
+    setOpenComments((prev) => (prev === id ? null : id));
+  };
+
 
   return (
     <div className="mt-16 max-w-4xl mx-auto">
@@ -148,6 +155,21 @@ export default function FeedbackSection({ currentUser, onOpenAuth }) {
                 >
                   👍 {item.vote_count}
                 </button>
+
+                <button
+                  onClick={() => toggleComments(item.id)}
+                  className="mt-3 ml-2 rounded-full px-3 py-1 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  💬 Comments
+                </button>
+
+                {openComments === item.id && (
+                  <FeedbackComments
+                    feedbackId={item.id}
+                    currentUser={currentUser}
+                    onOpenAuth={onOpenAuth}
+                  />
+                )}
               </div>
             );
           })}

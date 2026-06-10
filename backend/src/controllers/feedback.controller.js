@@ -4,6 +4,10 @@ import {
   updateFeedback,
   deleteFeedback,
   toggleVote,
+  listComments,
+  createComment,
+  getCommentById,
+  deleteComment,
 } from "../repositories/feedback.repo.js";
 import { successResponse, errorResponse } from "../utils/response.js";
 
@@ -120,5 +124,65 @@ export const voteFeedback = async (req, res) => {
   } catch (err) {
     console.error("Failed to toggle vote:", err);
     return errorResponse(res, "Failed to register vote");
+  }
+};
+
+// GET /feedback/:id/comments — public list of comments for a feedback
+export const getComments = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const comments = await listComments(id);
+    return successResponse(res, comments);
+  } catch (err) {
+    console.error("Failed to load comments:", err);
+    return errorResponse(res, "Failed to load comments");
+  }
+};
+
+// POST /feedback/:id/comments — logged-in user adds a comment
+export const addComment = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { message } = req.body;
+
+    if (!message || !message.trim()) {
+      return errorResponse(res, "Comment cannot be empty", 400);
+    }
+
+    const comment = await createComment({
+      feedbackId: id,
+      userId: req.user.id,
+      message: message.trim(),
+    });
+
+    return successResponse(res, comment, "Comment added");
+  } catch (err) {
+    console.error("Failed to add comment:", err);
+    return errorResponse(res, "Failed to add comment");
+  }
+};
+
+// DELETE /feedback/comments/:commentId — author deletes own, admin deletes any
+export const removeComment = async (req, res) => {
+  try {
+    const { commentId } = req.params;
+
+    const comment = await getCommentById(commentId);
+    if (!comment) {
+      return errorResponse(res, "Comment not found", 404);
+    }
+
+    const isOwner = comment.user_id === req.user.id;
+    const isAdmin = req.user.role === "admin";
+
+    if (!isOwner && !isAdmin) {
+      return errorResponse(res, "You can only delete your own comment", 403);
+    }
+
+    await deleteComment(commentId);
+    return successResponse(res, { id: commentId }, "Comment deleted");
+  } catch (err) {
+    console.error("Failed to delete comment:", err);
+    return errorResponse(res, "Failed to delete comment");
   }
 };

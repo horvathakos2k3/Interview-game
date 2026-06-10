@@ -5,6 +5,9 @@ import {
   editFeedback,
   removeFeedback,
   voteFeedback,
+  getComments,
+  addComment,
+  removeComment,
 } from "../controllers/feedback.controller.js";
 import { authenticate,
     optionalAuthenticate,
@@ -25,5 +28,10 @@ router.post("/:id/vote", authenticate, voteFeedback);
 // Admin only — edit and delete
 router.put("/:id", authenticate, requireAdmin, editFeedback);
 router.delete("/:id", authenticate, requireAdmin, removeFeedback);
+
+// Comments — public list, logged-in add, owner/admin delete
+router.get("/:id/comments", getComments);
+router.post("/:id/comments", authenticate, addComment);
+router.delete("/comments/:commentId", authenticate, removeComment);
 
 export default router;
