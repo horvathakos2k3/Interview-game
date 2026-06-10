@@ -8,6 +8,7 @@ import adminRoutes from "./admin.routes.js";
 import pendingQuestionsRoutes from "./pendingQuestions.routes.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { requireAdmin } from "../middleware/admin.middleware.js";
+import feedbackRoutes from "./feedback.routes.js";
 
 const router = Router();
 
@@ -18,6 +19,7 @@ router.use("/users", usersRoutes);
 router.use("/auth", authRoutes);
 router.use("/admin", adminRoutes);
 router.use("/pending-questions", pendingQuestionsRoutes);
+router.use("/feedback", feedbackRoutes);
 
 router.get("/admin/test", authenticate, requireAdmin, (req, res) => {
   res.json({

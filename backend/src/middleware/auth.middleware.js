@@ -29,3 +29,29 @@ export const authenticate = (req, res, next) => {
     });
   }
 };
+
+// Optional authentication: if a valid Bearer token is present, attach req.user.
+// If it's absent or invalid, continue anyway with req.user = null (no rejection).
+export const optionalAuthenticate = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const token = authHeader.split(" ")[1];
+    const decoded = verifyToken(token);
+    req.user = {
+      id: decoded.sub,
+      email: decoded.email,
+      role: decoded.role,
+      username: decoded.username,
+    };
+  } catch (err) {
+    req.user = null;
+  }
+
+  return next();
+};

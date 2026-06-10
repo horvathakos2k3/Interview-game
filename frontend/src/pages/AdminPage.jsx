@@ -6,6 +6,7 @@ import {
   createQuestion,
 } from "../services/adminApi.js";
 import PendingQuestionsList from "../components/PendingQuestionsList.jsx";
+import FeedbackAdminList from "../components/FeedbackAdminList.jsx";
 
 export default function AdminPage({ currentUser, onBack, categories = [] }) {
   const [activeTab, setActiveTab] = useState("questions");
@@ -239,6 +240,16 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
               }`}
             >
               Pending Suggestions
+            </button>
+            <button
+              onClick={() => setActiveTab("feedback")}
+              className={`px-4 py-2 text-sm font-semibold transition ${
+                activeTab === "feedback"
+                  ? "border-b-2 border-indigo-600 text-indigo-600"
+                  : "text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              Feedback
             </button>
           </div>
 
@@ -594,6 +605,15 @@ export default function AdminPage({ currentUser, onBack, categories = [] }) {
                 Pending Suggestions
               </h2>
               <PendingQuestionsList />
+            </div>
+          )}
+
+          {activeTab === "feedback" && (
+            <div className="mt-6">
+              <h2 className="mb-4 text-xl font-semibold text-slate-800">
+                Feedback
+              </h2>
+              <FeedbackAdminList />
             </div>
           )}
         </div>
