@@ -174,3 +174,33 @@ export const deleteComment = async (commentId) => {
 
   return result.rowCount > 0;
 };
+
+// Count feedback submitted by a user within the last `hours` hours
+export const countRecentFeedbackByUser = async (userId, hours) => {
+  const result = await pool.query(
+    `
+    SELECT COUNT(*)::int AS count
+    FROM feedback
+    WHERE user_id = $1
+      AND created_at > NOW() - ($2 * INTERVAL '1 hour')
+    `,
+    [userId, hours]
+  );
+
+  return result.rows[0].count;
+};
+
+// Count comments posted by a user within the last `hours` hours
+export const countRecentCommentsByUser = async (userId, hours) => {
+  const result = await pool.query(
+    `
+    SELECT COUNT(*)::int AS count
+    FROM feedback_comments
+    WHERE user_id = $1
+      AND created_at > NOW() - ($2 * INTERVAL '1 hour')
+    `,
+    [userId, hours]
+  );
+
+  return result.rows[0].count;
+};  

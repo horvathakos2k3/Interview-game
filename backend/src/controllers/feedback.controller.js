@@ -8,10 +8,18 @@ import {
   createComment,
   getCommentById,
   deleteComment,
+  countRecentFeedbackByUser,
+  countRecentCommentsByUser,
 } from "../repositories/feedback.repo.js";
 import { successResponse, errorResponse } from "../utils/response.js";
 
 const VALID_TYPES = ["bug", "idea", "other"];
+
+// Spam limits — submissions allowed per user within the time window
+const FEEDBACK_LIMIT = 5;
+const FEEDBACK_WINDOW_HOURS = 24;
+const COMMENT_LIMIT = 10;
+const COMMENT_WINDOW_HOURS = 1;
 
 // Shared validation for the editable fields (used by create + update)
 const validateFeedbackInput = ({ type, rating, message }) => {
@@ -38,6 +46,19 @@ export const submitFeedback = async (req, res) => {
     const validationError = validateFeedbackInput({ type, rating, message });
     if (validationError) {
       return errorResponse(res, validationError, 400);
+    }
+
+    // Spam guard: limit feedback per user within the time window
+    const recentCount = await countRecentFeedbackByUser(
+      req.user.id,
+      FEEDBACK_WINDOW_HOURS
+    );
+    if (recentCount >= FEEDBACK_LIMIT) {
+      return errorResponse(
+        res,
+        `You can submit at most ${FEEDBACK_LIMIT} feedback entries per ${FEEDBACK_WINDOW_HOURS} hours. Please try again later.`,
+        429
+      );
     }
 
     const created = await createFeedback({
@@ -147,6 +168,19 @@ export const addComment = async (req, res) => {
 
     if (!message || !message.trim()) {
       return errorResponse(res, "Comment cannot be empty", 400);
+    }
+
+    // Spam guard: limit comments per user within the time window
+    const recentCount = await countRecentCommentsByUser(
+      req.user.id,
+      COMMENT_WINDOW_HOURS
+    );
+    if (recentCount >= COMMENT_LIMIT) {
+      return errorResponse(
+        res,
+        `You can post at most ${COMMENT_LIMIT} comments per ${COMMENT_WINDOW_HOURS} hour(s). Please slow down.`,
+        429
+      );
     }
 
     const comment = await createComment({
