@@ -9,7 +9,7 @@ import pendingQuestionsRoutes from "./pendingQuestions.routes.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { requireAdmin } from "../middleware/admin.middleware.js";
 import feedbackRoutes from "./feedback.routes.js";
-
+import aiRoutes from "./ai.routes.js";
 const router = Router();
 
 router.use("/health", healthRoutes);
@@ -20,6 +20,7 @@ router.use("/auth", authRoutes);
 router.use("/admin", adminRoutes);
 router.use("/pending-questions", pendingQuestionsRoutes);
 router.use("/feedback", feedbackRoutes);
+router.use("/ai", aiRoutes);
 
 router.get("/admin/test", authenticate, requireAdmin, (req, res) => {
   res.json({

@@ -3,6 +3,7 @@ import QuizHeader from "../components/QuizHeader.jsx";
 import ProgressBar from "../components/ProgressBar.jsx";
 import QuestionCard from "../components/QuestionCard.jsx";
 import QuestionExplanation from "../components/QuestionExplanation.jsx";
+import AiExplanation from "../components/AiExplanation.jsx";
 export default function QuizPage({
   loading,
   error,
@@ -90,12 +91,19 @@ export default function QuizPage({
 
 
         {/* Explanation + Next */}
-        {hasAnswered && (
-          <QuestionExplanation
-            explanation={currentQuestion.explanation}
-            isLastQuestion={currentQuestionIndex === questions.length - 1}
-            onNextQuestion={onNextQuestion}
-          />
+{hasAnswered && (
+          <>
+            <AiExplanation
+              question={currentQuestion}
+              userAnswerId={selectedAnswers[currentQuestion.id]?.answerId}
+            />
+
+            <QuestionExplanation
+              explanation={currentQuestion.explanation}
+              isLastQuestion={currentQuestionIndex === questions.length - 1}
+              onNextQuestion={onNextQuestion}
+            />
+          </>
         )}
       </div>
     </div>
