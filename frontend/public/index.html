@@ -6,54 +6,16 @@
     <meta name="theme-color" content="#4F46E5" />
     <meta name="description" content="IT interjú gyakorló kvíz alkalmazás - OOP, Java, Adatbázis, Algoritmusok és Webfejlesztés témakörökben" />
     
-    <!-- PWA támogatás -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="IT Kvíz" />
     
-    <!-- Favicon -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
     
     <title>IT Interjú Gyakorló Kvíz</title>
     
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <style>
-        /* Touch feedback javítások */
-        * {
-            -webkit-tap-highlight-color: transparent;
-            -webkit-touch-callout: none;
-        }
-        
-        /* Smooth scrolling */
-        html {
-            scroll-behavior: smooth;
-        }
-        
-        /* Nagyobb érintési terület mobilon */
-        @media (max-width: 768px) {
-            button, .cursor-pointer {
-                min-height: 44px;
-                min-width: 44px;
-            }
-        }
-        
-        /* Loading animáció */
-        .loading-spinner {
-            border: 4px solid #f3f4f6;
-            border-top: 4px solid #4F46E5;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-    </style>
+
+
 </head>
 <body>
     <noscript>
@@ -64,9 +26,7 @@
         </div>
     </noscript>
     
-    <!-- React app ide töltődik be -->
     <div id="root">
-        <!-- Loading screen amíg a React betöltődik -->
         <div style="
             min-height: 100vh; 
             background: linear-gradient(135deg, #1e1b4b, #7c3aed, #ec4899); 

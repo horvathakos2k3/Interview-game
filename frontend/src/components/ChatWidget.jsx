@@ -9,7 +9,6 @@ export default function ChatWidget({ currentUser, onOpenAuth }) {
   const [error, setError] = useState("");
   const bottomRef = useRef(null);
 
-  // Auto-scroll to the newest message
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);

@@ -1,4 +1,3 @@
--- Migration: feedback table (Phase 1 — user feedback system)
 
 CREATE TABLE feedback (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

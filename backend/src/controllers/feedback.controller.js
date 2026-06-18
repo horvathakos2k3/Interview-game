@@ -15,13 +15,11 @@ import { successResponse, errorResponse } from "../utils/response.js";
 
 const VALID_TYPES = ["bug", "idea", "other"];
 
-// Spam limits — submissions allowed per user within the time window
 const FEEDBACK_LIMIT = 5;
 const FEEDBACK_WINDOW_HOURS = 24;
 const COMMENT_LIMIT = 10;
 const COMMENT_WINDOW_HOURS = 1;
 
-// Shared validation for the editable fields (used by create + update)
 const validateFeedbackInput = ({ type, rating, message }) => {
   if (!VALID_TYPES.includes(type)) {
     return "Type must be one of: bug, idea, other";
@@ -35,10 +33,9 @@ const validateFeedbackInput = ({ type, rating, message }) => {
     return "Message cannot be empty";
   }
 
-  return null; // no error
+  return null; 
 };
 
-// POST /feedback — logged-in user submits feedback
 export const submitFeedback = async (req, res) => {
   try {
     const { type, rating, message } = req.body;
@@ -48,7 +45,6 @@ export const submitFeedback = async (req, res) => {
       return errorResponse(res, validationError, 400);
     }
 
-    // Spam guard: limit feedback per user within the time window
     const recentCount = await countRecentFeedbackByUser(
       req.user.id,
       FEEDBACK_WINDOW_HOURS
@@ -75,7 +71,6 @@ export const submitFeedback = async (req, res) => {
   }
 };
 
-// GET /feedback — public list; if logged in, marks which ones the user voted for
 export const getFeedback = async (req, res) => {
   try {
     const items = await listFeedback(req.user?.id || null);
@@ -86,7 +81,6 @@ export const getFeedback = async (req, res) => {
   }
 };
 
-// PUT /feedback/:id — admin edits a feedback
 export const editFeedback = async (req, res) => {
   try {
     const { id } = req.params;
@@ -114,7 +108,6 @@ export const editFeedback = async (req, res) => {
   }
 };
 
-// DELETE /feedback/:id — admin deletes a feedback
 export const removeFeedback = async (req, res) => {
   try {
     const { id } = req.params;
@@ -132,7 +125,6 @@ export const removeFeedback = async (req, res) => {
   }
 };
 
-// POST /feedback/:id/vote — toggle the current user's vote on a feedback
 export const voteFeedback = async (req, res) => {
   try {
     const { id } = req.params;
@@ -148,7 +140,6 @@ export const voteFeedback = async (req, res) => {
   }
 };
 
-// GET /feedback/:id/comments — public list of comments for a feedback
 export const getComments = async (req, res) => {
   try {
     const { id } = req.params;
@@ -160,7 +151,6 @@ export const getComments = async (req, res) => {
   }
 };
 
-// POST /feedback/:id/comments — logged-in user adds a comment
 export const addComment = async (req, res) => {
   try {
     const { id } = req.params;
@@ -170,7 +160,6 @@ export const addComment = async (req, res) => {
       return errorResponse(res, "Comment cannot be empty", 400);
     }
 
-    // Spam guard: limit comments per user within the time window
     const recentCount = await countRecentCommentsByUser(
       req.user.id,
       COMMENT_WINDOW_HOURS
@@ -196,7 +185,6 @@ export const addComment = async (req, res) => {
   }
 };
 
-// DELETE /feedback/comments/:commentId — author deletes own, admin deletes any
 export const removeComment = async (req, res) => {
   try {
     const { commentId } = req.params;

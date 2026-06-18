@@ -1,10 +1,12 @@
 import { apiGet, apiPost } from "./api";
 
-export const fetchCategories = () =>
-  apiGet("/categories");
+export const fetchCategories = () => apiGet("/categories");
 
-export const fetchQuestions = (categoryName, limit = 10) =>
-  apiGet(`/categories/${categoryName}/questions?limit=${limit}&random=true`);
+export const startAttempt = (categoryName, count = 10) =>
+  apiPost("/quiz/start", { categoryName, count });
 
-export const submitQuiz = (payload) =>
-  apiPost("/quiz/submit", payload);
+export const answerQuestion = (attemptId, questionId, answerId) =>
+  apiPost("/quiz/answer", { attemptId, questionId, answerId });
+
+export const finalizeQuiz = (attemptId, timeSpent) =>
+  apiPost("/quiz/submit", { attemptId, timeSpent });

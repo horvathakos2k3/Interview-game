@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { requestExplanation } from "../services/aiApi.js";
 
-export default function AiExplanation({ question, userAnswerId }) {
+export default function AiExplanation({ question, userAnswerId, correctAnswerId }) {
   const [explanation, setExplanation] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -14,8 +14,8 @@ export default function AiExplanation({ question, userAnswerId }) {
       const payload = {
         questionText: question.question_text,
         options: answers.map((a) => a.option_text),
-        correctAnswer: answers.find((a) => a.is_correct)?.option_text || "",
-        userAnswer:
+correctAnswer:
+          answers.find((a) => a.id === correctAnswerId)?.option_text || "",        userAnswer:
           answers.find((a) => a.id === userAnswerId)?.option_text ||
           "(no answer given)",
       };

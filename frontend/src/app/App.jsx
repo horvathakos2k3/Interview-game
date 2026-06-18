@@ -4,7 +4,12 @@ import QuizPage from "../pages/QuizPage.jsx";
 import ResultsPage from "../pages/ResultsPage.jsx";
 import ProfilePage from "../pages/ProfilePage.jsx";
 import AuthModal from "../components/AuthModal.jsx";
-import { fetchCategories, fetchQuestions, submitQuiz } from "../services/quizApi.js";
+import {
+  fetchCategories,
+  startAttempt,
+  answerQuestion,
+  finalizeQuiz,
+} from "../services/quizApi.js";
 import { registerUser, loginUser } from "../services/authApi.js";
 import AdminPage from "../pages/AdminPage.jsx";
 export default function App() {
@@ -17,6 +22,7 @@ export default function App() {
 
   const [categories, setCategories] = useState([]);
   const [questions, setQuestions] = useState([]);
+  const [attemptId, setAttemptId] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
   const [selectedAnswers, setSelectedAnswers] = useState({});
@@ -33,6 +39,7 @@ export default function App() {
 
   const resetQuizState = () => {
     setQuestions([]);
+    setAttemptId(null);
     setCurrentQuestionIndex(0);
     setSelectedAnswers({});
     setScore(0);
@@ -109,21 +116,25 @@ export default function App() {
     return () => clearInterval(timer);
   }, [isQuizActive, currentView]);
 
-  const startQuiz = async (category) => {
+const startQuiz = async (category) => {
     try {
       setLoading(true);
       setError(null);
       setSelectedCategory(category);
 
-      const res = await fetchQuestions(category.name, 10);
-      const fetchedQuestions = Array.isArray(res?.data?.items) ? res.data.items : [];
+      const res = await startAttempt(category.name, 10);
+      const data = res?.data || {};
+      const fetchedQuestions = Array.isArray(data.questions)
+        ? data.questions
+        : [];
 
-      if (fetchedQuestions.length === 0) {
+      if (!data.attemptId || fetchedQuestions.length === 0) {
         setError("No available questions in this category.");
         return;
       }
 
       resetQuizState();
+      setAttemptId(data.attemptId);
       setQuestions(fetchedQuestions);
       setIsQuizActive(true);
       setCurrentView("quiz");
@@ -135,15 +146,24 @@ export default function App() {
     }
   };
 
-  const selectAnswer = (questionId, answerId) => {
+  const selectAnswer = async (questionId, answerId) => {
     if (!isQuizActive) return;
+    if (selectedAnswers[questionId]?.answerId) return;
 
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [questionId]: { answerId },
-    }));
+    try {
+      const res = await answerQuestion(attemptId, questionId, answerId);
+      const { correct, correctAnswerId, explanation } = res.data;
+
+      setSelectedAnswers((prev) => ({
+        ...prev,
+        [questionId]: { answerId, correct, correctAnswerId, explanation },
+      }));
+
+      if (correct) setScore((prev) => prev + 1);
+    } catch (e) {
+      console.error("Failed to record answer:", e);
+    }
   };
-
   const nextQuestion = async () => {
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prev) => prev + 1);
@@ -151,13 +171,7 @@ export default function App() {
       setIsQuizActive(false);
 
       try {
-        const result = await submitQuiz({
-          categoryName: selectedCategory?.name,
-          playerName: currentUser?.fullName || "Anonymous",
-          totalQuestions: questions.length,
-          timeSpent: 300 - timeLeft,
-          sessionData: selectedAnswers,
-        });
+const result = await finalizeQuiz(attemptId, 300 - timeLeft);
 
         setFinalScore(result?.data?.score || 0);
         setFinalPercentage(result?.data?.percentage || 0);
@@ -253,6 +267,7 @@ if (currentView === "results") {
           currentUser={currentUser}
           categories={categories}
           onBack={() => setCurrentView("home")}
+          onCategoryCreated={loadCategories}
     />
   );
 }

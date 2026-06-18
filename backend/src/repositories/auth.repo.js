@@ -1,6 +1,5 @@
 import { pool } from "../config/db.js";
 
-// Firebase user lekérése firebase_uid alapján
 export const findUserByFirebaseUid = async (firebaseUid) => {
   const result = await pool.query(
     `
@@ -15,7 +14,6 @@ export const findUserByFirebaseUid = async (firebaseUid) => {
   return result.rows[0] || null;
 };
 
-// Firebase user létrehozása (password_hash nélkül)
 export const createFirebaseUser = async ({
   email,
   username,

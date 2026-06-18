@@ -35,6 +35,37 @@ export const getQuestionsByCategoryName = async ({ categoryName, limit, random }
   return result.rows;
 };
 
+export const getQuizQuestionsByCategory = async ({ categoryName, limit }) => {
+  const result = await pool.query(
+    `
+    SELECT
+      q.id,
+      q.question_text,
+      q.difficulty_level,
+      json_agg(
+        json_build_object(
+          'id', ao.id,
+          'option_text', ao.option_text,
+          'option_order', ao.option_order
+        )
+        ORDER BY RANDOM()
+      ) AS answers
+    FROM questions q
+    JOIN categories c ON q.category_id = c.id
+    JOIN answer_options ao ON ao.question_id = q.id
+    WHERE c.name = $1
+      AND q.is_active = true
+      AND c.is_active = true
+    GROUP BY q.id, q.question_text, q.difficulty_level
+    ORDER BY RANDOM()
+    LIMIT $2
+    `,
+    [categoryName, limit]
+  );
+
+  return result.rows;
+};
+
 export const countCorrectAnswers = async (answersMap) => {
   const answerIds = Object.values(answersMap)
     .map((a) => a?.answerId)
