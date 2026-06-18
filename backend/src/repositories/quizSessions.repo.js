@@ -44,6 +44,32 @@ export const insertQuizSession = async ({
 
   return result.rows[0];
 };
+export const insertQuizSessionById = async ({
+  categoryId,
+  userId,
+  playerName,
+  score,
+  totalQuestions,
+  timeSpent,
+}) => {
+  const result = await pool.query(
+    `
+    INSERT INTO quiz_sessions (
+      category_id,
+      user_id,
+      player_name,
+      score,
+      total_questions,
+      time_spent
+    )
+    VALUES ($1, $2, $3, $4, $5, $6)
+    RETURNING id, completed_at
+    `,
+    [categoryId, userId, playerName, score, totalQuestions, timeSpent]
+  );
+
+  return result.rows[0];
+};
 
 export const getLeaderboardByCategoryName = async ({ categoryName, limit }) => {
   const result = await pool.query(

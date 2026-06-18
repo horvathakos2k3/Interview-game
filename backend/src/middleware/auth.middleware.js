@@ -30,8 +30,6 @@ export const authenticate = (req, res, next) => {
   }
 };
 
-// Optional authentication: if a valid Bearer token is present, attach req.user.
-// If it's absent or invalid, continue anyway with req.user = null (no rejection).
 export const optionalAuthenticate = (req, res, next) => {
   const authHeader = req.headers.authorization;
 

@@ -17,3 +17,15 @@ export async function updateQuestionById(questionId, body) {
 export async function createQuestion(body) {
   return apiPost("/admin/questions", body);
 }
+
+export async function createCategory(body) {
+  return apiPost("/admin/categories", body);
+}
+
+export async function deleteCategory(categoryId) {
+  return apiDelete(`/admin/categories/${categoryId}`);
+}
+
+export async function updateCategoryById(categoryId, body) {
+  return apiPut(`/admin/categories/${categoryId}`, body);
+}

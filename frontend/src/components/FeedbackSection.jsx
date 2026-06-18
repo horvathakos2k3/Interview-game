@@ -63,7 +63,6 @@ export default function FeedbackSection({ currentUser, onOpenAuth }) {
       return;
     }
 
-    // Optimistic update: change the UI immediately, before the server answers
     setItems((prev) =>
       prev.map((f) =>
         f.id === item.id
@@ -80,7 +79,6 @@ export default function FeedbackSection({ currentUser, onOpenAuth }) {
       await voteFeedback(item.id);
     } catch (err) {
       console.error("Failed to vote:", err);
-      // Roll back on failure by reloading the real state from the server
       load();
     }
   };

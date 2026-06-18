@@ -63,7 +63,6 @@ export default function FeedbackComments({ feedbackId, currentUser, onOpenAuth }
     }
   };
 
-  // Can the current user delete this comment? (own comment or admin)
   const canDelete = (comment) =>
     currentUser &&
     (currentUser.id === comment.user_id || currentUser.role === "admin");

@@ -1,7 +1,6 @@
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- Kategóriák tábla
 CREATE TABLE categories (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name VARCHAR(100) NOT NULL UNIQUE,
@@ -14,7 +13,6 @@ CREATE TABLE categories (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Kérdések tábla
 CREATE TABLE questions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     category_id UUID NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
@@ -26,7 +24,6 @@ CREATE TABLE questions (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Válaszlehetőségek tábla
 CREATE TABLE answer_options (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     question_id UUID NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
@@ -36,19 +33,17 @@ CREATE TABLE answer_options (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Kvíz munkamenetek tábla (játékosok eredményei)
 CREATE TABLE quiz_sessions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     category_id UUID NOT NULL REFERENCES categories(id),
     player_name VARCHAR(100),
     score INTEGER DEFAULT 0,
     total_questions INTEGER DEFAULT 0,
-    time_spent INTEGER DEFAULT 0, -- másodpercben
+    time_spent INTEGER DEFAULT 0, 
     completed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    session_data JSONB -- válaszok tárolása
+    session_data JSONB 
 );
 
--- Indexek a jobb teljesítményért
 CREATE INDEX idx_questions_category ON questions(category_id);
 CREATE INDEX idx_questions_active ON questions(is_active);
 CREATE INDEX idx_answer_options_question ON answer_options(question_id);
@@ -56,7 +51,6 @@ CREATE INDEX idx_answer_options_order ON answer_options(question_id, option_orde
 CREATE INDEX idx_quiz_sessions_category ON quiz_sessions(category_id);
 CREATE INDEX idx_quiz_sessions_completed ON quiz_sessions(completed_at);
 
--- Trigger az updated_at automatikus frissítéséhez
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -73,27 +67,36 @@ CREATE TRIGGER update_questions_updated_at
     BEFORE UPDATE ON questions 
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- Validációs constraint-ek
 ALTER TABLE answer_options 
 ADD CONSTRAINT check_option_order_positive 
 CHECK (option_order > 0);
 
--- Minden kérdéshez pontosan egy helyes válasz constraint
--- (ezt külön trigger-rel fogjuk kezelni)
 
--- Kategóriák alapadatai
+
 INSERT INTO categories (name, display_name, description, icon, color) VALUES 
-('oop', 'Objektumorientált Programozás', 'OOP alapelvek, öröklődés, polimorfizmus, absztrakció', '🧩', 'bg-blue-500'),
-('java', 'Java', 'Java programozási nyelv, JVM, Spring framework', '☕', 'bg-orange-500'),
-('database', 'Adatbázis', 'SQL, NoSQL, relációs adatbázisok, indexelés', '🗃️', 'bg-green-500'),
-('algorithms', 'Algoritmusok', 'Adatszerkezetek, rendezési algoritmusok, komplexitás', '⚡', 'bg-purple-500'),
-('web', 'Webfejlesztés', 'Frontend, backend, HTTP, REST API, JavaScript', '🌐', 'bg-cyan-500');
+('java-basics', 'Java Basics', 'Java fundamentals, JVM, data types, OOP basics', '☕', 'bg-orange-500'),
+('oop', 'Object-Oriented Programming', 'OOP principles, inheritance, polymorphism, abstraction', '🏗️', 'bg-blue-500'),
+('java-strings', 'Java Strings', 'String manipulation, StringBuilder, immutability, common methods', '🔤', 'bg-cyan-500'),
+('memory-management', 'Memory Management & JVM', 'Heap, stack, garbage collection, JVM memory model', '🧠', 'bg-purple-500'),
+('exceptions', 'Exception Handling', 'Try-catch, checked vs unchecked, custom exceptions, best practices', '⚠️', 'bg-red-500'),
+('collections', 'Collections Framework', 'List, Set, Map, Queue, iterators, generics', '📚', 'bg-green-500'),
+('multithreading', 'Multithreading', 'Threads, synchronization, concurrency, ExecutorService', '🔄', 'bg-yellow-500'),
+('java-versioning', 'Java Versions & Features', 'Java 8-21 features, lambdas, streams, records, sealed classes', '🆕', 'bg-indigo-500'),
+('security', 'Security & OWASP', 'OWASP Top 10, authentication, authorization, common vulnerabilities', '🛡️', 'bg-red-600'),
+('web-principles', 'Web & REST Principles', 'HTTP methods, REST constraints, status codes, API design', '🌐', 'bg-cyan-600'),
+('design-patterns', 'Design Patterns & SOLID', 'Creational, structural, behavioral patterns, SOLID principles', '🎨', 'bg-pink-500'),
+('spring-framework', 'Spring Framework', 'Spring Boot, dependency injection, beans, Spring MVC, annotations', '🌱', 'bg-emerald-500'),
+('testing', 'Testing & Quality', 'Unit testing, JUnit, Mockito, TDD, code quality', '🧪', 'bg-lime-500'),
+('deployment', 'CI/CD & Docker', 'Docker, CI/CD pipelines, containers, deployment strategies', '🚀', 'bg-sky-500'),
+('git', 'Git & Version Control', 'Git commands, branching, merging, pull requests, workflows', '📝', 'bg-gray-600'),
+('databases', 'Database & JPA/Hibernate', 'JPA, Hibernate, ORM, entity mapping, relationships, queries', '🗃️', 'bg-teal-500'),
+('sql', 'SQL Fundamentals', 'SELECT, JOIN, subqueries, indexing, normalization', '💾', 'bg-slate-500')
+ON CONFLICT (name) DO NOTHING;
 
--- Kommentek a táblákhoz
-COMMENT ON TABLE categories IS 'Kvíz kategóriák (OOP, Java, stb.)';
-COMMENT ON TABLE questions IS 'Kvíz kérdések szövegei és metaadatai';
-COMMENT ON TABLE answer_options IS 'Válaszlehetőségek minden kérdéshez';
-COMMENT ON TABLE quiz_sessions IS 'Befejezett kvíz munkamenetek eredményei';
+COMMENT ON TABLE categories IS 'Quiz categories (OOP, Java, etc.)';
+COMMENT ON TABLE questions IS 'Quiz question texts and metadata';
+COMMENT ON TABLE answer_options IS 'Answer options for each question';
+COMMENT ON TABLE quiz_sessions IS 'Completed quiz session results';
 
-COMMENT ON COLUMN questions.difficulty_level IS '1=Könnyű, 2=Közepes, 3=Nehéz, 4=Expert, 5=Extrém';
-COMMENT ON COLUMN quiz_sessions.session_data IS 'JSON: válaszok, időzítés, részletes eredmények';
+COMMENT ON COLUMN questions.difficulty_level IS '1=Easy, 2=Medium, 3=Hard, 4=Expert, 5=Extreme';
+COMMENT ON COLUMN quiz_sessions.session_data IS 'JSON: answers, timing, detailed results';

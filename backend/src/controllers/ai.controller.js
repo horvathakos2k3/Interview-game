@@ -1,12 +1,10 @@
 import { explainQuestion, chat } from "../services/aiService.js";
 import { successResponse, errorResponse } from "../utils/response.js";
 
-// POST /ai/explain — ask the AI to explain a quiz question
 export const explain = async (req, res) => {
   try {
     const { questionText, options, correctAnswer, userAnswer } = req.body;
 
-    // Validation
     if (!questionText || !questionText.trim()) {
       return errorResponse(res, "questionText is required", 400);
     }
@@ -42,7 +40,6 @@ export const explain = async (req, res) => {
 const VALID_ROLES = ["user", "model"];
 const MAX_HISTORY = 50; // safety cap on conversation length
 
-// POST /ai/chat — multi-turn chat with the AI tutor
 export const chatMessage = async (req, res) => {
   try {
     const { history } = req.body;

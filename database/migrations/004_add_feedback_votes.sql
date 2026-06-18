@@ -1,4 +1,3 @@
--- Migration: feedback_votes table (Phase 2 — voting on feedback)
 
 CREATE TABLE feedback_votes (
     feedback_id UUID NOT NULL REFERENCES feedback(id) ON DELETE CASCADE,

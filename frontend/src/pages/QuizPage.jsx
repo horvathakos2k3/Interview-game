@@ -58,8 +58,9 @@ export default function QuizPage({
     );
   }
 
-  const currentQuestion = questions[currentQuestionIndex];
-  const hasAnswered = Boolean(selectedAnswers[currentQuestion.id]?.answerId);
+const currentQuestion = questions[currentQuestionIndex];
+  const reveal = selectedAnswers[currentQuestion.id];
+  const hasAnswered = Boolean(reveal?.answerId);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800">
@@ -93,13 +94,14 @@ export default function QuizPage({
         {/* Explanation + Next */}
 {hasAnswered && (
           <>
-            <AiExplanation
+<AiExplanation
               question={currentQuestion}
-              userAnswerId={selectedAnswers[currentQuestion.id]?.answerId}
+              userAnswerId={reveal?.answerId}
+              correctAnswerId={reveal?.correctAnswerId}
             />
 
             <QuestionExplanation
-              explanation={currentQuestion.explanation}
+              explanation={reveal?.explanation}
               isLastQuestion={currentQuestionIndex === questions.length - 1}
               onNextQuestion={onNextQuestion}
             />

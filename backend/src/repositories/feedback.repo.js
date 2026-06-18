@@ -1,6 +1,5 @@
 import { pool } from "../config/db.js";
 
-// Create a new feedback entry
 export const createFeedback = async ({ userId, type, rating, message }) => {
   const result = await pool.query(
     `
@@ -14,8 +13,6 @@ export const createFeedback = async ({ userId, type, rating, message }) => {
   return result.rows[0];
 };
 
-// Public list — newest first, with author, vote count, and whether
-// the given user has voted (userId may be null for anonymous viewers).
 export const listFeedback = async (userId = null) => {
   const result = await pool.query(
     `
@@ -41,7 +38,6 @@ export const listFeedback = async (userId = null) => {
   return result.rows;
 };
 
-// Admin: update a feedback's editable fields, stamp updated_at
 export const updateFeedback = async (id, { type, rating, message }) => {
   const result = await pool.query(
     `
@@ -59,7 +55,6 @@ export const updateFeedback = async (id, { type, rating, message }) => {
   return result.rows[0] || null;
 };
 
-// Admin: delete a feedback by id. Returns true if a row was removed.
 export const deleteFeedback = async (id) => {
   const result = await pool.query(
     `DELETE FROM feedback WHERE id = $1`,
@@ -69,15 +64,12 @@ export const deleteFeedback = async (id) => {
   return result.rowCount > 0;
 };
 
-// Toggle a user's vote on a feedback: remove if it exists, add if not.
-// Returns the new state: { voted, voteCount }.
 export const toggleVote = async (feedbackId, userId) => {
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
 
-    // Try to remove an existing vote first
     const deleted = await client.query(
       `DELETE FROM feedback_votes WHERE feedback_id = $1 AND user_id = $2`,
       [feedbackId, userId]
@@ -110,9 +102,7 @@ export const toggleVote = async (feedbackId, userId) => {
   }
 };
 
-// ─── Comments ───
 
-// List all comments for a feedback, oldest first, with author name
 export const listComments = async (feedbackId) => {
   const result = await pool.query(
     `
@@ -134,7 +124,6 @@ export const listComments = async (feedbackId) => {
   return result.rows;
 };
 
-// Add a comment, returning it with the author name already joined in
 export const createComment = async ({ feedbackId, userId, message }) => {
   const inserted = await pool.query(
     `
@@ -155,7 +144,6 @@ export const createComment = async ({ feedbackId, userId, message }) => {
   return { ...row, author_name: author.rows[0]?.username || null };
 };
 
-// Fetch a single comment (used to check ownership before deleting)
 export const getCommentById = async (commentId) => {
   const result = await pool.query(
     `SELECT id, user_id FROM feedback_comments WHERE id = $1`,
@@ -165,7 +153,6 @@ export const getCommentById = async (commentId) => {
   return result.rows[0] || null;
 };
 
-// Delete a comment by id. Returns true if a row was removed.
 export const deleteComment = async (commentId) => {
   const result = await pool.query(
     `DELETE FROM feedback_comments WHERE id = $1`,
@@ -175,7 +162,6 @@ export const deleteComment = async (commentId) => {
   return result.rowCount > 0;
 };
 
-// Count feedback submitted by a user within the last `hours` hours
 export const countRecentFeedbackByUser = async (userId, hours) => {
   const result = await pool.query(
     `
@@ -190,7 +176,6 @@ export const countRecentFeedbackByUser = async (userId, hours) => {
   return result.rows[0].count;
 };
 
-// Count comments posted by a user within the last `hours` hours
 export const countRecentCommentsByUser = async (userId, hours) => {
   const result = await pool.query(
     `

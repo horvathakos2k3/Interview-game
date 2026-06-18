@@ -1,4 +1,3 @@
--- Migráció: pending_questions és pending_answer_options táblák
 
 CREATE TABLE pending_questions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

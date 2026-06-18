@@ -1,10 +1,6 @@
 import { pool } from "../config/db.js";
 
-// ─────────────────────────────────────────────────────────────────────
-// User műveletek
-// ─────────────────────────────────────────────────────────────────────
 
-// Megszámolja egy user "pending" státuszú javaslatait (limit check-hez)
 export const countPendingByUser = async (userId) => {
   const result = await pool.query(
     `
@@ -19,7 +15,6 @@ export const countPendingByUser = async (userId) => {
   return Number(result.rows[0].count);
 };
 
-// Új pending kérdés beszúrása a 4 válaszlehetőséggel együtt
 export const createPendingQuestion = async ({
   categoryId,
   submittedBy,
@@ -79,7 +74,6 @@ export const createPendingQuestion = async ({
   }
 };
 
-// Egy user saját javaslatai - minden státusszal (pending, approved, rejected)
 export const listMyPendingQuestions = async (userId) => {
   const result = await pool.query(
     `
@@ -104,10 +98,6 @@ export const listMyPendingQuestions = async (userId) => {
   return result.rows;
 };
 
-// User visszavonja a saját pending javaslatát
-// Csak akkor sikeres, ha:
-//   - a sor az adott user-é
-//   - státusza még 'pending' (approved/rejected már nem visszavonható)
 export const withdrawPendingQuestion = async (id, userId) => {
   const result = await pool.query(
     `
@@ -123,11 +113,7 @@ export const withdrawPendingQuestion = async (id, userId) => {
   return result.rows[0] || null;
 };
 
-// ─────────────────────────────────────────────────────────────────────
-// Admin műveletek
-// ─────────────────────────────────────────────────────────────────────
 
-// Pending kérdések listája (csak 'pending' státusszal)
 export const listPendingQuestions = async () => {
   const result = await pool.query(
     `
@@ -155,7 +141,6 @@ export const listPendingQuestions = async () => {
   return result.rows;
 };
 
-// Egy konkrét pending kérdés a 4 válasszal
 export const findPendingByIdWithOptions = async (id) => {
   const questionResult = await pool.query(
     `
@@ -200,7 +185,6 @@ export const findPendingByIdWithOptions = async (id) => {
   };
 };
 
-// Pending kérdés szerkesztése
 export const updatePendingQuestion = async (
   id,
   { questionText, difficultyLevel, explanation, answers }
@@ -261,16 +245,12 @@ export const updatePendingQuestion = async (
   }
 };
 
-// Pending kérdés elfogadása
-// SOFT delete: a sort nem töröljük, csak status = 'approved'
-// A kérdés átkerül a fő questions + answer_options táblákba
 export const approvePendingQuestion = async (id) => {
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
 
-    // FOR UPDATE: zárolja a sort, csak 'pending' státuszú elfogadható
     const pendingResult = await client.query(
       `
       SELECT
@@ -308,7 +288,6 @@ export const approvePendingQuestion = async (id) => {
       [id]
     );
 
-    // Beszúrás a questions táblába
     const newQuestionResult = await client.query(
       `
       INSERT INTO questions
@@ -326,7 +305,6 @@ export const approvePendingQuestion = async (id) => {
 
     const newQuestion = newQuestionResult.rows[0];
 
-    // Válaszok beszúrása az answer_options táblába
     for (const a of pendingAnswers.rows) {
       await client.query(
         `
@@ -338,7 +316,6 @@ export const approvePendingQuestion = async (id) => {
       );
     }
 
-    // Soft delete: a pending sort státuszra állítjuk + reviewed_at
     await client.query(
       `
       UPDATE pending_questions
@@ -367,9 +344,7 @@ export const approvePendingQuestion = async (id) => {
   }
 };
 
-// Pending kérdés elutasítása
-// SOFT delete: a sort nem töröljük, csak status = 'rejected'
-// rejection_reason mentve, hogy a user lássa az indokot
+
 export const rejectPendingQuestion = async (id, reason) => {
   const result = await pool.query(
     `

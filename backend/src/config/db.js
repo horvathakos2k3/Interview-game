@@ -11,7 +11,6 @@ export const pool = new Pool({
   port: env.DB_PORT,
 });
 
-// opcionális: egyszeri teszt log
 pool.connect((err, client, release) => {
   if (err) console.error("❌ Database connection error:", err.stack);
   else {
