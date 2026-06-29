@@ -73,7 +73,7 @@ export default function AdminPage({ currentUser, onBack, categories = [], onCate
 
   const handleStartEdit = (question) => {
     setEditingQuestionId(question.id);
-    setCatEditForm({
+    setEditForm({
       questionText: question.question_text || "",
       explanation: question.explanation || "",
       difficultyLevel: question.difficulty_level || 1,
