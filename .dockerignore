@@ -1,0 +1,36 @@
+# Build context is now the repo root, so this file lives here (not in backend/).
+# Everything listed here is EXCLUDED from the Docker build context and therefore
+# never ends up in the image.
+
+# Node modules — installed fresh inside the image by `npm ci`
+**/node_modules
+npm-debug.log*
+
+# Secrets and env files — must NEVER be baked into an image
+.env
+.env.*
+**/.env
+**/.env.*
+backend/firebase-service-account.json
+**/firebase-service-account.json
+**/*-firebase-adminsdk-*.json
+
+# Frontend build output and dev files — not needed by the backend image
+frontend
+!frontend/.gitkeep
+
+# Git and editor files
+.git
+.gitignore
+.gitattributes
+.vscode
+.idea
+
+# Docker files themselves
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# OS junk
+.DS_Store
+Thumbs.db

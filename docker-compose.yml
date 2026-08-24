@@ -4,9 +4,10 @@
 #   2. docker compose up --build
 #   3. API on http://localhost:5000  (health: /api/health)
 #
-# On the FIRST start, the database container runs schema.sql and every
-# migration (in numeric order) via database/docker-init.sh. To re-run them
-# from scratch, remove the volume: `docker compose down -v`.
+# The Postgres container applies schema.sql on FIRST start via
+# database/docker-init.sh; migrations run on every API boot via the
+# in-app migration runner (backend/src/db/migrator.js).
+# To re-initialise the DB from scratch: `docker compose down -v`.
 
 services:
   db:
@@ -19,7 +20,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # schema + migrations, mounted read-only for the init script to run
+      # schema + docker-init script, mounted read-only for the init step
       - ./database:/db:ro
       - ./database/docker-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
     healthcheck:
@@ -30,7 +31,11 @@ services:
 
   api:
     build:
-      context: ./backend
+      # Context = repo root, so the Dockerfile can COPY both backend/ and
+      # database/. The migrations become part of the image → deployable
+      # anywhere without needing external files at runtime.
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       NODE_ENV: production
       PORT: 5000
@@ -44,6 +49,9 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       FIREBASE_SERVICE_ACCOUNT_BASE64: ${FIREBASE_SERVICE_ACCOUNT_BASE64:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Explicit migrations path inside the container. Overrides the
+      # local-dev default in migrator.js so the same code works both places.
+      MIGRATIONS_DIR: /app/database/migrations
     ports:
       - "5000:5000"
     depends_on:
