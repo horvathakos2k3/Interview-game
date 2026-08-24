@@ -1,0 +1,6 @@
+# Shell scripts must always be LF, even on Windows checkouts,
+# because they run inside Linux containers.
+*.sh text eol=lf
+
+# Default: let Git normalize line endings for text files.
+* text=auto

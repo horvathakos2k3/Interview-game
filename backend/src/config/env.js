@@ -40,6 +40,7 @@ export const env = {
   DB_NAME: requiredInProd("DB_NAME", "interview_game"),
   DB_PASSWORD: requiredInProd("DB_PASSWORD", "password"),
   DB_PORT: Number(process.env.DB_PORT || 5432),
+  DB_SSL: String(process.env.DB_SSL).toLowerCase() === "true",
 
   JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",
